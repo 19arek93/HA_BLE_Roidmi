@@ -7,7 +7,7 @@ from __future__ import annotations
 import argparse
 import asyncio
 import json
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 from bleak import BleakScanner
@@ -51,7 +51,7 @@ async def main() -> None:
 
     out_dir = Path(args.out)
     out_dir.mkdir(exist_ok=True)
-    stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+    stamp = datetime.now(UTC).strftime("%Y%m%dT%H%M%SZ")
     out_file = out_dir / f"scan_{stamp}.json"
     out_file.write_text(json.dumps(rows, indent=2, ensure_ascii=False), encoding="utf-8")
 

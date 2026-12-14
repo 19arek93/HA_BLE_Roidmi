@@ -1,0 +1,58 @@
+# Changelog
+
+All notable changes to this project are documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
+and this project follows [Semantic Versioning](https://semver.org/).
+
+## [Unreleased]
+
+### Added
+
+- Protocol documentation (`docs/PROTOCOL.md`), development guide
+  (`docs/DEVELOPMENT.md`), testing matrix (`docs/TESTING.md`) and release
+  process (`docs/RELEASING.md`).
+- Contributing, security, code of conduct, issue templates, pull request
+  template and CI workflow.
+
+### Changed
+
+- Repository documentation and code comments are maintained in English.
+- Diagnostic tools read the device address from `--address` or
+  `ROIDMI_ADDRESS` instead of a hard-coded MAC address.
+- Write tools require `--yes` before sending a command to the vacuum.
+
+## [0.2.0] - 2026-12-14
+
+### Added
+
+- `select.*_low_speed_power` entity for the default low-speed power
+  (`A2 51 HH LL` on FFD2); 60 W and 80 W verified on a real X20 Lite.
+- Estimated cleaned area (`0.8 m²` per cleaning minute) as an attribute of the
+  total cleaning time sensor.
+
+### Changed
+
+- Renamed the misleading "Total use time" diagnostic to
+  "Total use counter (raw)". The vendor calls it `deviceTotalUseSeconds`, but on
+  the X20 Lite it advances about one unit per three seconds of motor run.
+- Documented that total cleaning time is the real motor runtime shown by the
+  vendor app and that HEPA filter usage advances at the same rate.
+
+## [0.1.0] - 2026-12-14
+
+### Added
+
+- Initial local BLE integration for Roidmi X20 Lite / `ROIDMI NEX Vacuum`.
+- Polling of FFD0 characteristics FFD1–FFD6 over Home Assistant Bluetooth.
+- Battery percentage estimated from 8S pack voltage (raw BLE percentage is
+  always 0 on this model).
+- Voltage, state, charging, HEPA filter, error, usage counter and firmware
+  entities.
+- HEPA filter reset button (`A2 52`, verified on hardware).
+- Lovelace dashboard example and Polish/English UI translations.
+- HACS metadata, MIT license and protocol unit tests.
+
+[Unreleased]: https://github.com/19arek93/HA_BLE_Roidmi/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/19arek93/HA_BLE_Roidmi/compare/v0.1.0...v0.2.0
+[0.1.0]: https://github.com/19arek93/HA_BLE_Roidmi/releases/tag/v0.1.0

@@ -1,8 +1,16 @@
 # Roidmi X20 Lite — Home Assistant integration
 
+[![CI](https://github.com/19arek93/HA_BLE_Roidmi/actions/workflows/ci.yml/badge.svg)](https://github.com/19arek93/HA_BLE_Roidmi/actions/workflows/ci.yml)
+[![Validate HACS](https://github.com/19arek93/HA_BLE_Roidmi/actions/workflows/validate.yml/badge.svg)](https://github.com/19arek93/HA_BLE_Roidmi/actions/workflows/validate.yml)
+[![GitHub release](https://img.shields.io/github/v/release/19arek93/HA_BLE_Roidmi)](https://github.com/19arek93/HA_BLE_Roidmi/releases)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+
 A local Bluetooth LE integration for the **Roidmi X20 Lite** cordless vacuum,
 advertised over BLE as **ROIDMI NEX Vacuum**. It does not require the vendor
 app, a Xiaomi account, or cloud access.
+
+> This is an independent community project. It is not affiliated with or
+> endorsed by Roidmi or Xiaomi.
 
 ## What it does
 
@@ -60,6 +68,23 @@ charge was observed at approximately 32.6–33.6 V.
   undocumented, so the integration exposes it as a raw counter instead of
   converting it to hours.
 
+## Documentation
+
+- [Protocol notes](docs/PROTOCOL.md) — BLE services, frame layouts, commands,
+  counter semantics, battery estimation and unknowns.
+- [Development guide](docs/DEVELOPMENT.md) — local setup, tests, architecture
+  and the BLE investigation tools.
+- [Testing](docs/TESTING.md) — what was verified on real hardware and what is
+  still inferred from the vendor protocol.
+- [Releasing](docs/RELEASING.md) — versioning, GitHub releases and HACS.
+- [Changelog](CHANGELOG.md) — release history.
+- [Contributing](CONTRIBUTING.md) — how to report issues and send pull requests.
+- [Security policy](SECURITY.md).
+- [Code of conduct](CODE_OF_CONDUCT.md).
+
+Documentation and code comments are maintained in English. User-facing UI
+strings are available in English and Polish.
+
 ## Installation
 
 ### HACS (recommended)
@@ -112,15 +137,48 @@ has a different name.
 
 ## Versioning
 
+Semantic Versioning is used; see [CHANGELOG.md](CHANGELOG.md) and
+[docs/RELEASING.md](docs/RELEASING.md). Every version is published as a GitHub
+Release so HACS can detect updates.
+
 - `0.1.0` — first release: data polling, HEPA filter reset, Lovelace card.
-- `0.2.0` — add default low-speed power select, clarify the two usage counters.
+- `0.2.0` — default low-speed power select, clarified raw use counter.
 
 ## Diagnostic tools
 
 The `tools/` directory contains the scripts used to investigate the protocol
-(BLE scan, GATT read, frame decoder, charging logger, filter reset test). They
-require Python and the `bleak` package; they are not needed for the integration
-itself.
+(BLE scan, GATT read, frame decoder, charging logger, filter reset test,
+low-speed power test). They require Python and the `bleak` package and read the
+device address from `--address` or `ROIDMI_ADDRESS`; they are not needed for the
+integration itself. Write tools require `--yes`. See
+[docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) for usage.
+
+## Repository structure
+
+```text
+custom_components/roidmi_x20lite/   Home Assistant integration
+docs/                               protocol, development, testing, releasing
+examples/dashboard.yaml             Lovelace card example
+tests/                              parser unit tests
+tools/                              BLE investigation / maintenance scripts
+```
+
+## Roadmap and known issues
+
+- Collect more voltage/SOC points to improve the estimated battery curve,
+  especially under load.
+- Verify more low-speed power values and error codes on real hardware.
+- Report the X20 Lite quirks upstream to `devbis/ble2mqtt` (product ID 1108,
+  raw battery byte, idle disconnect, filter reset, default power command).
+- Consider HACS default repository submission once a few GitHub Releases exist
+  and repository metadata/brand assets are in place.
+- Firmware updates via the vendor OTA characteristics are out of scope.
+
+## Data and privacy
+
+The integration is fully local and does not store credentials. Do not commit
+real BLE MAC addresses, raw captures or vendor application code; `logs/`,
+`references/`, APK/XAPK files and the virtual environment are ignored by Git.
 
 ## Sources and credits
 

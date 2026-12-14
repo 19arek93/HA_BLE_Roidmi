@@ -6,7 +6,7 @@ Frame layout observed on ROIDMI NEX Vacuum (X20 Lite, fw V0.0.6):
 """
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 
 STATE_NAMES = {
     0x51: "working",

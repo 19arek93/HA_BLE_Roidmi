@@ -1,0 +1,26 @@
+name: Validate HACS
+
+on:
+  push:
+  pull_request:
+  schedule:
+    - cron: "0 0 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate-hacs:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      # Repository description, topics, brand assets and images are optional for
+      # a custom HACS integration and are not required to validate the code.
+      - name: HACS validation
+        uses: hacs/action@main
+        with:
+          category: integration
+          ignore: "brands description images topics"

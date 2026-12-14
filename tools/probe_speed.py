@@ -1,12 +1,13 @@
 """Test writing the default low-speed power (FFD2 command A2 51)."""
 from __future__ import annotations
 
+import argparse
 import asyncio
-from datetime import datetime, timezone
+import os
+from datetime import UTC, datetime
 from pathlib import Path
 
 from bleak import BleakClient
-
 from roidmi_protocol import RoidmiState, apply_frame, format_state
 
 FFD1 = "0000ffd1-0000-1000-8000-00805f9b34fb"
@@ -24,9 +25,18 @@ async def read(client: BleakClient, state: RoidmiState, out) -> None:
 
 
 async def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--address", default=os.environ.get("ROIDMI_ADDRESS", ""))
+    parser.add_argument("--yes", action="store_true", help="confirm the write to the vacuum")
+    args = parser.parse_args()
+    if not args.address:
+        parser.error("provide --address or set ROIDMI_ADDRESS")
+    if not args.yes:
+        parser.error("this script writes to the vacuum; re-run with --yes to confirm")
+
     out_dir = Path("logs")
     out_dir.mkdir(exist_ok=True)
-    stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+    stamp = datetime.now(UTC).strftime("%Y%m%dT%H%M%SZ")
     path = out_dir / f"speed_test_{stamp}.log"
     fh = path.open("w", encoding="utf-8")
 
@@ -35,7 +45,7 @@ async def main() -> None:
         fh.write(line + "\n")
         fh.flush()
 
-    client = BleakClient("44:23:7C:98:3E:54", timeout=20.0)
+    client = BleakClient(args.address, timeout=20.0)
     state = RoidmiState()
     try:
         await client.connect()
@@ -54,7 +64,7 @@ async def main() -> None:
             probe = RoidmiState()
             try:
                 await read(client, probe, out)
-            except Exception as exc:  # noqa: BLE001
+            except Exception as exc:
                 out(f"read after write failed: {type(exc).__name__}: {exc}")
             await asyncio.sleep(0.5)
     finally:

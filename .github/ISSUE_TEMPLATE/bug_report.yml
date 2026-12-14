@@ -1,0 +1,83 @@
+name: Bug report
+description: Report a problem with the Roidmi X20 Lite integration
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time to report a problem. Please remove MAC
+        addresses and other personal data from logs before posting.
+
+  - type: input
+    id: integration_version
+    attributes:
+      label: Integration version
+      description: Version shown in HACS or in manifest.json
+      placeholder: "0.2.0"
+    validations:
+      required: true
+
+  - type: input
+    id: ha_version
+    attributes:
+      label: Home Assistant version
+      placeholder: "2026.12.0"
+    validations:
+      required: true
+
+  - type: input
+    id: firmware
+    attributes:
+      label: Vacuum firmware / MCU version
+      description: From the Firmware sensor attributes, if available
+      placeholder: "BLE V0.0.6 / MCU V0.1.3"
+
+  - type: dropdown
+    id: bluetooth_source
+    attributes:
+      label: Bluetooth source
+      options:
+        - Local Bluetooth adapter
+        - ESPHome Bluetooth proxy
+        - Other / not sure
+    validations:
+      required: true
+
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: Describe the actual and expected behavior.
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. ...
+        2. ...
+        3. ...
+    validations:
+      required: true
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: Relevant logs
+      description: Remove MAC addresses and personal data first.
+      render: text
+
+  - type: checkboxes
+    id: checklist
+    attributes:
+      label: Checklist
+      options:
+        - label: I removed MAC addresses and personal data from logs.
+          required: true
+        - label: I am using the latest release of the integration.
+          required: true
+        - label: I checked the documentation (README, docs/) first.
+          required: true

@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import argparse
 import asyncio
+import os
 import time
 
 from bleak import BleakClient
@@ -42,16 +43,16 @@ async def run(mode: str, duration: float, address: str) -> None:
                 try:
                     v = bytes(await client.read_gatt_char(uuid))
                     print(f"{ts()} READ {name}: {v.hex(' ')}", flush=True)
-                except Exception as exc:  # noqa: BLE001
+                except Exception as exc:
                     print(f"{ts()} READ {name} failed: {type(exc).__name__}: {exc}", flush=True)
             try:
                 await asyncio.wait_for(disconnected.wait(), timeout=3.0)
-            except asyncio.TimeoutError:
+            except TimeoutError:
                 pass
     elif mode == "noop":
         try:
             await asyncio.wait_for(disconnected.wait(), timeout=duration)
-        except asyncio.TimeoutError:
+        except TimeoutError:
             pass
     else:
         subs = {"FFD1": FFD1} if mode == "notify1" else {
@@ -61,11 +62,11 @@ async def run(mode: str, duration: float, address: str) -> None:
             try:
                 await client.start_notify(uuid, cb(name))
                 print(f"{ts()} subscribed {name}", flush=True)
-            except Exception as exc:  # noqa: BLE001
+            except Exception as exc:
                 print(f"{ts()} subscribe {name} failed: {type(exc).__name__}: {exc}", flush=True)
         try:
             await asyncio.wait_for(disconnected.wait(), timeout=duration)
-        except asyncio.TimeoutError:
+        except TimeoutError:
             pass
 
     print(f"{ts()} end, is_connected={client.is_connected}", flush=True)
@@ -77,6 +78,8 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("mode", choices=["read", "noop", "notify1", "notifyall"])
     ap.add_argument("--duration", type=float, default=20.0)
-    ap.add_argument("--address", default="44:23:7C:98:3E:54")
+    ap.add_argument("--address", default=os.environ.get("ROIDMI_ADDRESS", ""))
     a = ap.parse_args()
+    if not a.address:
+        ap.error("provide --address or set ROIDMI_ADDRESS")
     asyncio.run(run(a.mode, a.duration, a.address))

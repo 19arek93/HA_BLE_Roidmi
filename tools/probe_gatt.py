@@ -8,8 +8,9 @@ from __future__ import annotations
 
 import argparse
 import asyncio
+import os
 import sys
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 from bleak import BleakClient
@@ -23,14 +24,16 @@ def log(line: str) -> None:
 
 async def main() -> None:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--address", default="44:23:7C:98:3E:54")
+    parser.add_argument("--address", default=os.environ.get("ROIDMI_ADDRESS", ""))
     parser.add_argument("--listen", type=float, default=20.0, help="seconds to listen for notifications")
     parser.add_argument("--out", default="logs")
     args = parser.parse_args()
+    if not args.address:
+        parser.error("provide --address or set ROIDMI_ADDRESS")
 
     out_dir = Path(args.out)
     out_dir.mkdir(exist_ok=True)
-    stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+    stamp = datetime.now(UTC).strftime("%Y%m%dT%H%M%SZ")
     out_file = out_dir / f"gatt_{stamp}.txt"
     fh = out_file.open("w", encoding="utf-8")
 
@@ -68,7 +71,7 @@ async def main() -> None:
             try:
                 value = bytes(await client.read_gatt_char(char))
                 out(f"READ {char.uuid} ({char.handle}) len={len(value)}: {value.hex(' ')}")
-            except Exception as exc:  # noqa: BLE001
+            except Exception as exc:
                 out(f"READ {char.uuid} ({char.handle}) FAILED: {type(exc).__name__}: {exc}")
 
         def make_cb(uuid: str):
@@ -85,7 +88,7 @@ async def main() -> None:
                 await client.start_notify(char.uuid, make_cb(char.uuid))
                 subscribed.append(char.uuid)
                 out(f"SUBSCRIBED {char.uuid}")
-            except Exception as exc:  # noqa: BLE001
+            except Exception as exc:
                 out(f"SUBSCRIBE {char.uuid} FAILED: {type(exc).__name__}: {exc}")
 
         out(f"\nListening for {args.listen:.0f}s ...")
@@ -94,7 +97,7 @@ async def main() -> None:
         for uuid in subscribed:
             try:
                 await client.stop_notify(uuid)
-            except Exception:  # noqa: BLE001
+            except Exception:
                 pass
 
         out("Done.")

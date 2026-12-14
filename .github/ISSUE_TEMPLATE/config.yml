@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Documentation
+    url: https://github.com/19arek93/HA_BLE_Roidmi#readme
+    about: Read the installation, entity and limitation documentation first.
+  - name: Protocol notes
+    url: https://github.com/19arek93/HA_BLE_Roidmi/blob/main/docs/PROTOCOL.md
+    about: Technical details about the reverse-engineered BLE protocol.

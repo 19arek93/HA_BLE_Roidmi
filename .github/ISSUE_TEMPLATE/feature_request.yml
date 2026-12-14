@@ -1,0 +1,48 @@
+name: Feature request
+description: Suggest an improvement or a new capability
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Feature requests are welcome. If the request involves a device command,
+        describe what the vendor application did and how it could be verified.
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem or use case
+      description: What would you like to achieve?
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed solution
+      description: Describe the entity, command or behavior you have in mind.
+    validations:
+      required: true
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Device evidence
+      description: Logs, frames or observations from the vacuum (redact the MAC address).
+      render: text
+
+  - type: checkboxes
+    id: checklist
+    attributes:
+      label: Checklist
+      options:
+        - label: I checked the existing issues and documentation first.
+          required: true
+        - label: I removed MAC addresses and personal data from any logs.
+          required: true

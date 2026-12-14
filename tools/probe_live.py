@@ -7,11 +7,11 @@ from __future__ import annotations
 
 import argparse
 import asyncio
-from datetime import datetime, timezone
+import os
+from datetime import UTC, datetime
 from pathlib import Path
 
 from bleak import BleakClient
-
 from roidmi_protocol import RoidmiState, apply_frame, format_state
 
 CHARS = {
@@ -25,14 +25,16 @@ CHARS = {
 
 async def main() -> None:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--address", default="44:23:7C:98:3E:54")
+    parser.add_argument("--address", default=os.environ.get("ROIDMI_ADDRESS", ""))
     parser.add_argument("--listen", type=float, default=20.0)
     parser.add_argument("--out", default="logs")
     args = parser.parse_args()
+    if not args.address:
+        parser.error("provide --address or set ROIDMI_ADDRESS")
 
     out_dir = Path(args.out)
     out_dir.mkdir(exist_ok=True)
-    stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+    stamp = datetime.now(UTC).strftime("%Y%m%dT%H%M%SZ")
     log_path = out_dir / f"live_{stamp}.log"
     fh = log_path.open("w", encoding="utf-8")
 
@@ -59,7 +61,7 @@ async def main() -> None:
                 out(f"READ {short}: {value.hex(' ')}")
                 for change in apply_frame(state, short, value):
                     out(f"  -> {change}")
-            except Exception as exc:  # noqa: BLE001
+            except Exception as exc:
                 out(f"READ {short} FAILED: {type(exc).__name__}: {exc}")
             await asyncio.sleep(0.15)
 
@@ -85,7 +87,7 @@ async def main() -> None:
                 await client.start_notify(uuid, make_cb(short))
                 subscribed.append(uuid)
                 await asyncio.sleep(0.15)
-            except Exception as exc:  # noqa: BLE001
+            except Exception as exc:
                 out(f"SUBSCRIBE {short} FAILED: {type(exc).__name__}: {exc}")
         out(f"\nListening {args.listen:.0f}s ...")
         deadline = asyncio.get_running_loop().time() + args.listen

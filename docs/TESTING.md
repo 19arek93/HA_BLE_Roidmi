@@ -1,0 +1,121 @@
+# Testing and verification
+
+This page records what was actually verified on a real Roidmi X20 Lite and what
+is only inferred from the vendor protocol. Update it whenever new behavior is
+confirmed or a new firmware is tested.
+
+## Test environment
+
+| Item | Value |
+|---|---|
+| Device | Roidmi X20 Lite (advertised as `ROIDMI NEX Vacuum`) |
+| BLE firmware | `V0.0.6` |
+| MCU firmware | `V0.1.3` |
+| UI version | empty / not present on this model |
+| Development host | Windows 11, Python 3.13, bleak 3.1.0 |
+| Home Assistant | current official release, VM with host Bluetooth adapter |
+
+The device address is intentionally not recorded in the repository. The MAC
+address observed during development is not needed to reproduce the tests.
+
+## Automated tests
+
+```powershell
+.\.venv\Scripts\python.exe -m unittest discover -s tests -v
+.\.venv\Scripts\ruff.exe check .
+```
+
+`tests/test_protocol.py` covers:
+
+- checksum validation for FFD1, FFD2 and FFD3, and rejection of the short FFD2
+  echo (`a2 52`);
+- voltage parsing (`0x0cc0` -> 32.64 V), raw battery byte and estimation flag;
+- state/speed/power parsing for charging, standby and working frames;
+- preservation of the last valid state when an invalid FFD2 frame is received;
+- before/after filter-reset FFD3 frames (HEPA 44545 s -> 0 s, filter 0% -> 100%);
+- raw counter values and estimated cleaned area;
+- version parsing from FFD4;
+- error frame parsing (`OK`);
+- battery curve endpoints;
+- low-speed power label -> raw value mapping.
+
+## Hardware verification matrix
+
+| Behavior | Status | Evidence / notes |
+|---|---|---|
+| Discover `ROIDMI NEX Vacuum`, service `0xFFD0` | Verified | BLE scan and GATT dump |
+| FFD1 voltage and battery byte | Verified | 29–33.6 V observed; byte 3 always `0x00` |
+| FFD2 state standby / charging / working | Verified | `0x53`, `0x54`, `0x51` frames |
+| FFD3 counters and HEPA time | Verified | counters advance only while motor runs |
+| FFD4 firmware versions | Verified | `V0.1.3` / `V0.0.6` |
+| FFD6 error frame `OK` | Verified | `a6 51 51 51 51 00 01 f0` |
+| HEPA filter reset (`A2 52`) | Verified | HEPA 44545 s -> 0 s; filter 0% -> 100%; errors `OK` |
+| Low-speed power 60 W <-> 80 W (`A2 51`) | Verified readback | FFD2 returned `3300` then restored `2550` |
+| Vacuum starts in the configured power | Not measured independently | FFD2 setting readback is verified; startup behavior was not bench-measured |
+| Idle BLE disconnect | Verified | dropped after ~2–4 s without activity |
+| No pairing / auth required | Verified on test unit | direct reads and writes succeeded |
+| Battery percentage from device | Not available | raw byte stays 0; integration estimates from voltage |
+| Battery voltage curve | Estimated | based on Gadgetbridge F8 curve, adjusted for X20 Lite full voltage |
+| Logical filter expiry at 0% | Verified via formula / vendor code | plugin uses 36000 s max filter life |
+| Other error codes (0x52–0x56, 0xF9, 0x3857) | Not reproduced | mapping taken from vendor plugin |
+| State `closed` (`0x52`) | Not observed | mapping from vendor plugin |
+| Display type / screen-light commands | Not applicable / untested | X20 Lite has no screen; FFD2 byte 3 = 0; FFD7 absent |
+| Other low-speed values (100–400 W) | Not tested on hardware | protocol values from vendor plugin |
+| Firmware update / OTA | Not implemented | FFD5/FEF5/FFD8 out of scope |
+
+## Observed counter behavior
+
+Frames captured during development:
+
+```text
+before filter reset: a3 02 f4 36 07 33 9a 00 ae 01 03 5c
+after filter reset:  a3 02 f4 45 07 33 c7 00 00 00 02 e9
+```
+
+- Total cleaning time: 471962 s (130.99 h) -> 472007 s (131.11 h)
+- HEPA time: 44545 s -> 0 s
+- Raw use counter: 193590 -> 193605 (+15 while cleaning increased by 45)
+- During a motor run: raw use +45, cleaning +135 s, HEPA +135 s.
+
+This is why the raw use counter is exposed as a raw number (one increment per
+roughly three seconds of motor run) and only total cleaning time is converted
+to hours. Charging and standby do not advance any of these counters.
+
+## Charging observations
+
+During one charge cycle the pack voltage rose from approximately 29.5 V to
+33.4–33.6 V; the raw percentage byte stayed at `0x00` throughout. A full charge
+was indicated by the device LEDs and by the voltage level, not by a BLE
+percentage. The integration's default curve treats 33.6 V as 100% and clamps
+anything above it to 100%; treat values under load as approximate.
+
+## Manual test checklist
+
+Use this checklist after changing the parser, coordinator, or testing a new
+firmware. Put the vacuum next to the development host and close any vendor app.
+
+1. **Scan**: `tools/probe_scan.py --duration 15` finds `ROIDMI NEX Vacuum` with
+   service `0xFFD0`.
+2. **GATT**: `tools/probe_gatt.py --listen 10` shows FFD1–FFD6 (and no FFD7/FFD8).
+3. **Read**: `tools/probe_live.py --listen 5` decodes the current state and
+   prints versions `V0.1.3` / `V0.0.6`.
+4. **Charging**: plug in the charger; state changes to `charging` and voltage
+   rises. Unplug; state returns to standby/working as appropriate.
+5. **Filter reset**: note HEPA used time; in HA press **Reset filter**; confirm
+   HEPA used time becomes 0 and filter shows 100%. Only do this if you intend to
+   reset the filter counter.
+6. **Low-speed power**: in HA select `80 W`, wait for the next poll, confirm the
+   select shows `80 W`, then restore `60 W`. If you want to verify startup
+   behavior, start the vacuum after each setting and observe the power LEDs.
+7. **Out of range**: move the vacuum away; entities become unavailable; bring
+   it back and confirm recovery on a later poll.
+
+## Reporting results
+
+When reporting a new firmware or a regression, include:
+
+- firmware / MCU version from the FFD4 frame (or the Firmware sensor);
+- X20 Lite region/model variant if known;
+- raw FFD1–FFD6 frames before and after the action (with MAC removed);
+- Home Assistant debug log lines if the failure is in HA;
+- whether an ESPHome Bluetooth proxy or a local adapter was used.

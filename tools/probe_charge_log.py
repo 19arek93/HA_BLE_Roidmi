@@ -8,12 +8,12 @@ from __future__ import annotations
 import argparse
 import asyncio
 import csv
+import os
 import time
 from datetime import datetime
 from pathlib import Path
 
 from bleak import BleakClient
-
 from roidmi_protocol import RoidmiState, apply_frame
 
 CHARS = {
@@ -55,24 +55,26 @@ async def snapshot(address: str) -> tuple[RoidmiState, dict[str, bytes], str]:
                 raw[short] = value
                 for _ in apply_frame(state, short, value):
                     pass
-            except Exception as exc:  # noqa: BLE001
+            except Exception as exc:
                 note += f"{short}:{type(exc).__name__};"
     finally:
         if client.is_connected:
             try:
                 await client.disconnect()
-            except Exception:  # noqa: BLE001
+            except Exception:
                 pass
     return state, raw, note
 
 
 async def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--address", default="44:23:7C:98:3E:54")
+    ap.add_argument("--address", default=os.environ.get("ROIDMI_ADDRESS", ""))
     ap.add_argument("--interval", type=float, default=30.0)
     ap.add_argument("--duration", type=float, default=3600.0)
     ap.add_argument("--out", default="logs/charge_monitor.csv")
     args = ap.parse_args()
+    if not args.address:
+        ap.error("provide --address or set ROIDMI_ADDRESS")
 
     out_path = Path(args.out)
     out_path.parent.mkdir(parents=True, exist_ok=True)
@@ -93,9 +95,11 @@ async def main() -> None:
         try:
             try:
                 st, raw, note = await snapshot(args.address)
-            except asyncio.CancelledError:
+            except asyncio.CancelledError as err:
                 # WinRT occasionally cancels a connect attempt; retry on the next tick.
-                raise TimeoutError("connect attempt cancelled by Windows BLE stack")
+                raise TimeoutError(
+                    "connect attempt cancelled by Windows BLE stack"
+                ) from err
             row.update(
                 ok="1",
                 state=st.work_state,
@@ -113,7 +117,7 @@ async def main() -> None:
                 raw_ffd2=raw.get("FFD2", b"").hex(" "),
                 note=note,
             )
-        except Exception as exc:  # noqa: BLE001
+        except Exception as exc:
             row["ok"] = "0"
             row["note"] = f"{type(exc).__name__}: {exc}"
         writer.writerow(row)

@@ -147,6 +147,8 @@ Release so HACS can detect updates.
 
 - `0.1.0` — first release: data polling, HEPA filter reset, Lovelace card.
 - `0.2.0` — default low-speed power select, clarified raw use counter.
+- `0.3.0` — reliable low-speed power confirmation, privacy checks, localized
+  UI messages and raw diagnostics disabled by default.
 
 ## Diagnostic tools
 

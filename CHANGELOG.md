@@ -7,6 +7,8 @@ and this project follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-14
+
 ### Added
 
 - Protocol documentation (`docs/PROTOCOL.md`), development guide
@@ -70,6 +72,7 @@ and this project follows [Semantic Versioning](https://semver.org/).
 - Lovelace dashboard example and Polish/English UI translations.
 - HACS metadata, MIT license and protocol unit tests.
 
-[Unreleased]: https://github.com/19arek93/HA_BLE_Roidmi/compare/v0.2.0...HEAD
+[Unreleased]: https://github.com/19arek93/HA_BLE_Roidmi/compare/v0.3.0...HEAD
+[0.3.0]: https://github.com/19arek93/HA_BLE_Roidmi/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/19arek93/HA_BLE_Roidmi/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/19arek93/HA_BLE_Roidmi/releases/tag/v0.1.0

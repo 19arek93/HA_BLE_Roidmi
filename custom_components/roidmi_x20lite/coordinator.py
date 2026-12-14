@@ -16,6 +16,7 @@ from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, Upda
 from .const import (
     CHAR_STATE,
     CMD_RESET_FILTER,
+    CMD_SET_LOW_SPEED_PREFIX,
     COMMAND_TIMEOUT,
     DEFAULT_UPDATE_INTERVAL,
     READ_CHARACTERISTICS,
@@ -130,6 +131,41 @@ class RoidmiCoordinator(DataUpdateCoordinator[RoidmiData]):
                         char_uuid = READ_CHARACTERISTICS[short_uuid]
                         value = bytes(await client.read_gatt_char(char_uuid))
                         data.apply_frame(short_uuid, value)
+                    self.async_set_updated_data(data)
+                finally:
+                    if client.is_connected:
+                        with contextlib.suppress(Exception):
+                            await client.disconnect()
+
+    async def async_set_low_speed_power(self, power: int) -> None:
+        """Set the default low-speed power (the mode used when starting)."""
+        async with self._connect_lock:
+            ble_device = bluetooth.async_ble_device_from_address(
+                self.hass, self.address, connectable=True
+            )
+            if ble_device is None:
+                raise BleakError(
+                    f"{self.address} is not in range of an active Bluetooth adapter or proxy"
+                )
+
+            async with asyncio.timeout(COMMAND_TIMEOUT):
+                client = BleakClient(ble_device, timeout=20)
+                try:
+                    await client.connect()
+                    await client.write_gatt_char(
+                        CHAR_STATE,
+                        CMD_SET_LOW_SPEED_PREFIX + power.to_bytes(2, "big"),
+                        response=False,
+                    )
+                    await asyncio.sleep(0.8)
+
+                    data = self.data.copy() if self.data is not None else RoidmiData()
+                    value = bytes(await client.read_gatt_char(CHAR_STATE))
+                    if not data.apply_frame("FFD2", value):
+                        # Some writes leave a short echo in FFD2; read once more.
+                        await asyncio.sleep(0.5)
+                        value = bytes(await client.read_gatt_char(CHAR_STATE))
+                        data.apply_frame("FFD2", value)
                     self.async_set_updated_data(data)
                 finally:
                     if client.is_connected:

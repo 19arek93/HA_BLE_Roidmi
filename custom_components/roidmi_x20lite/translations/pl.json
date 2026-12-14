@@ -36,16 +36,18 @@
         "name": "Bateria z urządzenia (surowa)"
       },
       "total_use": {
-        "name": "Całkowity czas pracy"
+        "name": "Licznik użycia (surowy)"
       },
       "total_clean": {
         "name": "Całkowity czas sprzątania"
       },
-      "low_speed_power": {
-        "name": "Moc niskiego biegu"
-      },
       "firmware": {
         "name": "Oprogramowanie"
+      }
+    },
+    "select": {
+      "low_speed_power": {
+        "name": "Domyślna moc niskiego biegu"
       }
     },
     "binary_sensor": {

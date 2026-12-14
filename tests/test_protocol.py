@@ -70,6 +70,14 @@ class RoidmiProtocolTests(unittest.TestCase):
         self.assertEqual(data.hepa_used_seconds, 0)
         self.assertEqual(data.filter_remaining_percent, 100)
         self.assertNotIn("FilterExpired", data.active_errors)
+        self.assertEqual(data.total_use_counter, 193605)
+        self.assertEqual(data.total_clean_seconds, 472007)
+        self.assertGreater(data.cleaned_area_m2_estimate, 6000)
+
+    def test_low_speed_power_mapping(self) -> None:
+        self.assertEqual(_protocol.LOW_SPEED_POWER_VALUES["60 W"], 2550)
+        self.assertEqual(_protocol.LOW_SPEED_POWER_VALUES["80 W"], 3300)
+        self.assertEqual(_protocol.LOW_SPEED_POWER_VALUES["100 W"], 4200)
 
     def test_versions(self) -> None:
         data = RoidmiData()

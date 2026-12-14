@@ -130,13 +130,9 @@ SENSORS: tuple[RoidmiSensorDescription, ...] = (
     RoidmiSensorDescription(
         key="total_use",
         translation_key="total_use",
-        device_class=SensorDeviceClass.DURATION,
-        state_class=SensorStateClass.MEASUREMENT,
-        native_unit_of_measurement=UnitOfTime.HOURS,
-        suggested_display_precision=2,
         entity_category=EntityCategory.DIAGNOSTIC,
-        icon="mdi:timer-outline",
-        value_fn=lambda data: data.total_use_hours,
+        icon="mdi:counter",
+        value_fn=lambda data: data.total_use_counter,
     ),
     RoidmiSensorDescription(
         key="total_clean",
@@ -148,13 +144,9 @@ SENSORS: tuple[RoidmiSensorDescription, ...] = (
         entity_category=EntityCategory.DIAGNOSTIC,
         icon="mdi:timer-check-outline",
         value_fn=lambda data: data.total_clean_hours,
-    ),
-    RoidmiSensorDescription(
-        key="low_speed_power",
-        translation_key="low_speed_power",
-        entity_category=EntityCategory.DIAGNOSTIC,
-        icon="mdi:speedometer",
-        value_fn=lambda data: data.low_speed_power_label,
+        attributes_fn=lambda data: {
+            "estimated_cleaned_area_m2": data.cleaned_area_m2_estimate
+        },
     ),
     RoidmiSensorDescription(
         key="firmware",

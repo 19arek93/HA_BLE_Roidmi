@@ -36,16 +36,18 @@
         "name": "Reported battery (raw)"
       },
       "total_use": {
-        "name": "Total use time"
+        "name": "Total use counter (raw)"
       },
       "total_clean": {
         "name": "Total cleaning time"
       },
-      "low_speed_power": {
-        "name": "Low-speed power"
-      },
       "firmware": {
         "name": "Firmware"
+      }
+    },
+    "select": {
+      "low_speed_power": {
+        "name": "Default low-speed power"
       }
     },
     "binary_sensor": {

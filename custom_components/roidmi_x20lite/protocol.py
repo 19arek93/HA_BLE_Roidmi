@@ -32,6 +32,7 @@ LOW_SPEED_POWER_OPTIONS = {
     10400: "300 W",
     14000: "400 W",
 }
+LOW_SPEED_POWER_VALUES = {label: raw for raw, label in LOW_SPEED_POWER_OPTIONS.items()}
 ERROR_NAMES = {
     0x51: "OK",
     0x52: "BrushBlocked",
@@ -111,7 +112,10 @@ class RoidmiData:
     speed_code: int | None = None
     numeric_display_type: int | None = None
     low_speed_power: int | None = None
-    total_use_seconds: int | None = None
+    # Raw counter from FFD3 bytes 1..3. The vendor code calls this
+    # "deviceTotalUseSeconds", but on the X20 Lite it advances roughly one
+    # unit per three seconds of motor run, so it is kept as a raw counter.
+    total_use_counter: int | None = None
     total_clean_seconds: int | None = None
     hepa_used_seconds: int | None = None
     mcu_version: str | None = None
@@ -164,7 +168,7 @@ class RoidmiData:
             return True
 
         if tag == 0xA3 and short_uuid == "FFD3" and len(data) >= 10:
-            self.total_use_seconds = (data[1] << 16) | (data[2] << 8) | data[3]
+            self.total_use_counter = (data[1] << 16) | (data[2] << 8) | data[3]
             self.total_clean_seconds = (data[4] << 16) | (data[5] << 8) | data[6]
             self.hepa_used_seconds = (data[7] << 16) | (data[8] << 8) | data[9]
             return True
@@ -249,18 +253,18 @@ class RoidmiData:
         return round(self.hepa_used_seconds / 3600, 2)
 
     @property
-    def total_use_hours(self) -> float | None:
-        """Total powered-on time in hours (vendor naming)."""
-        if self.total_use_seconds is None:
-            return None
-        return round(self.total_use_seconds / 3600, 2)
-
-    @property
     def total_clean_hours(self) -> float | None:
-        """Total cleaning time in hours (vendor naming)."""
+        """Total motor/cleaning time in hours (shown by the vendor app)."""
         if self.total_clean_seconds is None:
             return None
         return round(self.total_clean_seconds / 3600, 2)
+
+    @property
+    def cleaned_area_m2_estimate(self) -> int | None:
+        """Estimated cleaned area in m² (vendor app: 0.8 m² per cleaning minute)."""
+        if self.total_clean_seconds is None:
+            return None
+        return int(self.total_clean_seconds / 60 * 0.8)
 
     @property
     def active_errors(self) -> list[str]:

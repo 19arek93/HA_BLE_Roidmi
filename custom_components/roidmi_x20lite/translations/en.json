@@ -47,7 +47,7 @@
     },
     "select": {
       "low_speed_power": {
-        "name": "Default low-speed power"
+        "name": "Power"
       }
     },
     "binary_sensor": {
@@ -62,6 +62,17 @@
       "reset_filter": {
         "name": "Reset filter"
       }
+    }
+  },
+  "exceptions": {
+    "unsupported_power_option": {
+      "message": "Unsupported power option: {option}"
+    },
+    "cannot_set_power": {
+      "message": "Could not set the vacuum power: {error}"
+    },
+    "cannot_reset_filter": {
+      "message": "Could not reset the vacuum filter: {error}"
     }
   }
 }

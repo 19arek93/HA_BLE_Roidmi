@@ -8,6 +8,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
+from .const import DOMAIN
 from .coordinator import RoidmiConfigEntry, RoidmiCoordinator
 from .entity import RoidmiEntity
 
@@ -42,5 +43,7 @@ class RoidmiResetFilterButton(RoidmiEntity, ButtonEntity):
             await self.coordinator.async_reset_filter()
         except Exception as err:
             raise HomeAssistantError(
-                f"Could not reset the Roidmi filter: {err}"
+                translation_domain=DOMAIN,
+                translation_key="cannot_reset_filter",
+                translation_placeholders={"error": str(err)},
             ) from err

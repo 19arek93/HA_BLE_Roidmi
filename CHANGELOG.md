@@ -33,6 +33,11 @@ and this project follows [Semantic Versioning](https://semver.org/).
 - Verified all 11 low-speed power values (60–400 W) on a real X20 Lite with both
   4-byte and 5-byte `A2 51` command variants; documented that the vendor app UI
   only offers 60/80/100 W for the default low-speed setting.
+- Raw reported battery, raw use counter and firmware sensors are now disabled
+  by default (diagnostic category); they can be enabled manually in Home
+  Assistant.
+- Renamed the power select entity to **Power** / **Moc** and localized its
+  exception messages (and the filter-reset error) in English and Polish.
 
 ## [0.2.0] - 2026-12-14
 

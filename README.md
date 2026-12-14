@@ -112,9 +112,11 @@ Copy the `custom_components/roidmi_x20lite` directory to
 - `sensor.*_error` — active error or `OK`
 - `binary_sensor.*_problem` — problem (device class `problem`)
 - `button.*_reset_filter` — reset the HEPA filter counter
-- `select.*_low_speed_power` — default low-speed power used when the vacuum starts
-- diagnostic entities: voltage, raw battery percentage, raw use counter,
-  cleaning time, versions
+- `select.*_low_speed_power` — **Power**: default low-speed power used when the
+  vacuum starts
+- diagnostic entities: battery voltage, filter used time, total cleaning time
+- diagnostic entities disabled by default (can be enabled in HA): reported raw
+  battery percentage, raw use counter, firmware/software versions
 
 ## Home Assistant card
 

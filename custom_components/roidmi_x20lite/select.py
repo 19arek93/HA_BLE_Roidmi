@@ -8,6 +8,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
+from .const import DOMAIN
 from .coordinator import RoidmiConfigEntry, RoidmiCoordinator
 from .entity import RoidmiEntity
 from .protocol import LOW_SPEED_POWER_OPTIONS, LOW_SPEED_POWER_VALUES
@@ -55,10 +56,16 @@ class RoidmiLowSpeedPowerSelect(RoidmiEntity, SelectEntity):
         """Write the new default low-speed power to the vacuum."""
         power = LOW_SPEED_POWER_VALUES.get(option)
         if power is None:
-            raise HomeAssistantError(f"Unsupported low-speed power option: {option}")
+            raise HomeAssistantError(
+                translation_domain=DOMAIN,
+                translation_key="unsupported_power_option",
+                translation_placeholders={"option": option},
+            )
         try:
             await self.coordinator.async_set_low_speed_power(power)
         except Exception as err:
             raise HomeAssistantError(
-                f"Could not set the Roidmi low-speed power: {err}"
+                translation_domain=DOMAIN,
+                translation_key="cannot_set_power",
+                translation_placeholders={"error": str(err)},
             ) from err

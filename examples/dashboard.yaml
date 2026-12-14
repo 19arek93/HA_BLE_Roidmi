@@ -19,7 +19,7 @@ cards:
       - entity: sensor.roidmi_x20_lite_error
         name: Error
       - entity: select.roidmi_x20_lite_low_speed_power
-        name: Default low-speed power
+        name: Power
       - entity: button.roidmi_x20_lite_reset_filter
         name: Reset filter
   - type: gauge

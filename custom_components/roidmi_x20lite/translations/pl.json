@@ -47,7 +47,7 @@
     },
     "select": {
       "low_speed_power": {
-        "name": "Domyślna moc niskiego biegu"
+        "name": "Moc"
       }
     },
     "binary_sensor": {
@@ -62,6 +62,17 @@
       "reset_filter": {
         "name": "Reset filtra"
       }
+    }
+  },
+  "exceptions": {
+    "unsupported_power_option": {
+      "message": "Nieobsługiwana opcja mocy: {option}"
+    },
+    "cannot_set_power": {
+      "message": "Nie udało się ustawić mocy odkurzacza: {error}"
+    },
+    "cannot_reset_filter": {
+      "message": "Nie udało się zresetować filtra odkurzacza: {error}"
     }
   }
 }

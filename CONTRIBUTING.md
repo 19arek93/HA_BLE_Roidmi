@@ -26,6 +26,14 @@ py -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements-dev.txt
 .\.venv\Scripts\python.exe -m unittest discover -s tests -v
 .\.venv\Scripts\ruff.exe check .
+.\.venv\Scripts\python.exe tools/check_privacy.py
+```
+
+Enable the repository's pre-commit hook once per clone so staged files are
+checked automatically before every commit:
+
+```powershell
+git config core.hooksPath .githooks
 ```
 
 ## Pull requests
@@ -37,8 +45,11 @@ py -m venv .venv
    when behavior, entities or setup steps change.
 5. Update `translations/en.json` and `translations/pl.json` for new entities.
 6. Make sure no real MAC addresses, raw logs, APK files or vendor code are
-   committed.
+   committed. Run `python tools/check_privacy.py --staged` if the pre-commit
+   hook is not enabled.
 7. Run Ruff and the unit tests before pushing.
+8. Keep repository descriptions, topics, release notes, issues and pull
+   requests free of tokens, credentials, personal data and device identifiers.
 
 ## Coding and documentation style
 

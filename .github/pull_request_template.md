@@ -26,6 +26,7 @@
 - [ ] `docs/PROTOCOL.md` / `docs/TESTING.md` updated if behavior changed
 - [ ] `translations/en.json` and `translations/pl.json` updated
 - [ ] No MAC addresses, logs, APKs or vendor code included
+- [ ] `python tools/check_privacy.py --staged` passes or the pre-commit hook is enabled
 
 ## Related issues
 

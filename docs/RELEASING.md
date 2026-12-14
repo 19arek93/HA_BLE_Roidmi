@@ -30,6 +30,7 @@ Run from the repository root:
 ```powershell
 .\.venv\Scripts\python.exe -m unittest discover -s tests -v
 .\.venv\Scripts\ruff.exe check .
+.\.venv\Scripts\python.exe tools/check_privacy.py
 ```
 
 Checklist:
@@ -42,6 +43,9 @@ Checklist:
 - [ ] `README.md` entity/limitation/version sections are current.
 - [ ] Translations exist for every new `translation_key`.
 - [ ] No logs, MAC addresses, APKs or vendor code are staged.
+- [ ] `tools/check_privacy.py` passes.
+- [ ] Repository description, topics, release notes and linked issues/PRs
+      contain no tokens, credentials, personal data or device identifiers.
 
 ## Release procedure
 

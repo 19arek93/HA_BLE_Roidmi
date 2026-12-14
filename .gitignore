@@ -8,6 +8,13 @@ logs/
 logs2/
 logs_current/
 references/
+secrets/
+.env
+.env.*
+*.pem
+*.key
+*.p12
+*.token
 *.log
 *.apk
 *.xapk

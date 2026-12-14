@@ -197,10 +197,32 @@ logger:
 ## Data and privacy
 
 - Never commit real MAC addresses, raw logs, APK files or vendor code.
-- `logs/`, `logs2/`, `logs_current/`, `references/`, `.venv/` and caches are
-  ignored by Git.
+- `logs/`, `logs2/`, `logs_current/`, `references/`, `.venv/`, secrets and
+  caches are ignored by Git.
 - Use `AA:BB:CC:DD:EE:FF` or `<MAC>` in documentation and examples.
 - The integration has no cloud component; all communication is local BLE.
+- Run the privacy check before every push:
+
+```powershell
+.\.venv\Scripts\python.exe tools\check_privacy.py
+```
+
+The check scans tracked files (or the staged snapshot with `--staged`) for real
+MAC addresses, IPv4 addresses, email addresses, local filesystem paths and
+common token, password and private-key formats. It prints only the file, line
+and rule name, never the matching value. CI runs it on every push and pull
+request.
+
+Enable the bundled pre-commit hook once per clone:
+
+```powershell
+git config core.hooksPath .githooks
+```
+
+The hook runs `tools/check_privacy.py --staged` automatically before each
+commit. The checker protects future commits; it does not rewrite existing Git
+history. Repository descriptions, topics, release notes and issue/PR text must
+also be checked manually before publishing.
 
 ## Code style and contribution rules
 

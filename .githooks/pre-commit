@@ -1,0 +1,21 @@
+#!/bin/sh
+# Run the privacy check on the staged snapshot before every commit.
+set -eu
+
+ROOT="$(git rev-parse --show-toplevel)"
+cd "$ROOT"
+
+if [ -x ".venv/Scripts/python.exe" ]; then
+    PY=.venv/Scripts/python.exe
+elif [ -x ".venv/bin/python" ]; then
+    PY=.venv/bin/python
+elif command -v python3 >/dev/null 2>&1; then
+    PY=python3
+elif command -v python >/dev/null 2>&1; then
+    PY=python
+else
+    echo "Privacy check: Python interpreter not found." >&2
+    exit 1
+fi
+
+exec "$PY" tools/check_privacy.py --staged

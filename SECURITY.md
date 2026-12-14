@@ -32,4 +32,7 @@ does not store credentials. Relevant security concerns include:
 
 Logs, raw captures and real device addresses should never be committed to the
 repository. When sharing debug information, redact the MAC address and any
-other personal data.
+other personal data. The `tools/check_privacy.py` script and CI privacy job
+block common secrets, personal paths, addresses and identifiers in committed
+files; never bypass them, and scan repository descriptions, release notes and
+issue/PR text manually as well.

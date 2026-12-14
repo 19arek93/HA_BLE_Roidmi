@@ -14,6 +14,10 @@ and this project follows [Semantic Versioning](https://semver.org/).
   process (`docs/RELEASING.md`).
 - Contributing, security, code of conduct, issue templates, pull request
   template and CI workflow.
+- Privacy checker (`tools/check_privacy.py`) with a CI step and an optional
+  pre-commit hook (`.githooks/pre-commit`) that block real MAC/IP addresses,
+  local paths, email addresses and common secret formats without printing the
+  matched value.
 
 ### Changed
 
@@ -21,6 +25,8 @@ and this project follows [Semantic Versioning](https://semver.org/).
 - Diagnostic tools read the device address from `--address` or
   `ROIDMI_ADDRESS` instead of a hard-coded MAC address.
 - Write tools require `--yes` before sending a command to the vacuum.
+- `.gitignore` now also excludes `.env` files, secrets directories and common
+  key/token file extensions.
 
 ## [0.2.0] - 2026-12-14
 

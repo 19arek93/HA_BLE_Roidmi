@@ -2,16 +2,22 @@
 
 from __future__ import annotations
 
-from datetime import timedelta
-
 DOMAIN = "roidmi_x20lite"
 MANUFACTURER = "Roidmi"
 MODEL = "X20 Lite"
 DEFAULT_NAME = "Roidmi X20 Lite"
 
 CONF_ADDRESS = "address"
+CONF_INTERVAL_NOT_CHARGING = "interval_not_charging"
+CONF_INTERVAL_CHARGING = "interval_charging"
+CONF_INTERVAL_UNAVAILABLE = "interval_unavailable"
 
-DEFAULT_UPDATE_INTERVAL = timedelta(seconds=60)
+DEFAULT_INTERVAL_NOT_CHARGING_MINUTES = 5
+DEFAULT_INTERVAL_CHARGING_MINUTES = 1
+DEFAULT_INTERVAL_UNAVAILABLE_MINUTES = 5
+MIN_INTERVAL_MINUTES = 1
+MAX_INTERVAL_MINUTES = 10
+
 COMMAND_TIMEOUT = 25
 
 SERVICE_UUID = "0000ffd0-0000-1000-8000-00805f9b34fb"

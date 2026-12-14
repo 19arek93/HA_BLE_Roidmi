@@ -104,11 +104,14 @@ firmware. Put the vacuum next to the development host and close any vendor app.
 5. **Filter reset**: note HEPA used time; in HA press **Reset filter**; confirm
    HEPA used time becomes 0 and filter shows 100%. Only do this if you intend to
    reset the filter counter.
-6. **Low-speed power**: in HA select `80 W`, wait for the next poll, confirm the
-   select shows `80 W`, then restore `60 W`. If you want to verify startup
+6. **Low-speed power**: in HA select `80 W`, confirm the select updates (or press
+   **Refresh now**), then restore `60 W`. If you want to verify startup
    behavior, start the vacuum after each setting and observe the power LEDs.
-7. **Out of range**: move the vacuum away; entities become unavailable; bring
-   it back and confirm recovery on a later poll.
+7. **Options**: open **Configure** and check that the three polling intervals
+   default to 5/1/5 minutes and can be changed between 1 and 10 minutes.
+8. **Out of range**: move the vacuum away; entities become unavailable; confirm
+   the unavailable retry interval is used, then bring it back and press
+   **Refresh now** or wait for the next poll to recover.
 
 ## Reporting results
 

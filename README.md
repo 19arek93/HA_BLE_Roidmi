@@ -31,8 +31,10 @@ app, a Xiaomi account, or cloud access.
 - The vacuum accepts only one BLE connection at a time. While HA is connected,
   the vendor app cannot connect at the same time.
 - The vacuum drops idle BLE connections after roughly four seconds. The
-  integration therefore connects periodically (60 seconds by default), reads
-  the data, and disconnects.
+  integration therefore connects periodically, reads the data, and disconnects.
+  Polling intervals are configurable in the integration options (defaults:
+  5 minutes when not charging, 1 minute when charging, 5 minutes when
+  unavailable). The **Refresh now** button requests an immediate poll.
 
 ## How it works
 
@@ -101,6 +103,16 @@ strings are available in English and Polish.
 Copy the `custom_components/roidmi_x20lite` directory to
 `config/custom_components/` in Home Assistant and restart HA.
 
+## Options
+
+Open **Settings → Devices & services → Roidmi X20 Lite → Configure** to choose
+the polling intervals (1–10 minutes each):
+
+- **Poll when not charging** (default 5 minutes) — standby or working;
+- **Poll when charging** (default 1 minute);
+- **Poll when unavailable** (default 5 minutes) — retry interval after failed
+  connection attempts until the vacuum responds again.
+
 ## Entities
 
 - `sensor.*_battery` — battery % (estimated from voltage; attributes include the raw percentage and voltage)
@@ -112,6 +124,7 @@ Copy the `custom_components/roidmi_x20lite` directory to
 - `sensor.*_error` — active error or `OK`
 - `binary_sensor.*_problem` — problem (device class `problem`)
 - `button.*_reset_filter` — reset the HEPA filter counter
+- `button.*_refresh_now` — request an immediate poll
 - `select.*_low_speed_power` — **Power**: default low-speed power used when the
   vacuum starts
 - diagnostic entities: battery voltage, filter used time, total cleaning time
@@ -149,6 +162,8 @@ Release so HACS can detect updates.
 - `0.2.0` — default low-speed power select, clarified raw use counter.
 - `0.3.0` — reliable low-speed power confirmation, privacy checks, localized
   UI messages and raw diagnostics disabled by default.
+- `0.4.0` — configurable adaptive polling intervals, unavailable backoff,
+  cached firmware reads and a Refresh now button.
 
 ## Diagnostic tools
 

@@ -22,7 +22,28 @@ async def async_setup_entry(
 ) -> None:
     """Set up Roidmi buttons."""
     coordinator = entry.runtime_data
-    async_add_entities([RoidmiResetFilterButton(coordinator)])
+    async_add_entities(
+        [
+            RoidmiResetFilterButton(coordinator),
+            RoidmiRefreshNowButton(coordinator),
+        ]
+    )
+
+
+class RoidmiRefreshNowButton(RoidmiEntity, ButtonEntity):
+    """Request an immediate poll of the vacuum."""
+
+    _attr_translation_key = "refresh_now"
+    _attr_icon = "mdi:refresh"
+
+    def __init__(self, coordinator: RoidmiCoordinator) -> None:
+        """Initialize the refresh button."""
+        super().__init__(coordinator)
+        self._attr_unique_id = f"{coordinator.address}_refresh_now"
+
+    async def async_press(self) -> None:
+        """Refresh the coordinator data immediately."""
+        await self.coordinator.async_refresh()
 
 
 class RoidmiResetFilterButton(RoidmiEntity, ButtonEntity):

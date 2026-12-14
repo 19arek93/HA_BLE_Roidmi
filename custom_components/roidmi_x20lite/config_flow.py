@@ -5,15 +5,40 @@ from __future__ import annotations
 import logging
 from typing import Any
 
+import voluptuous as vol
 from homeassistant.components import bluetooth
 from homeassistant.components.bluetooth import (
     BluetoothServiceInfoBleak,
     async_discovered_service_info,
 )
-from homeassistant.config_entries import ConfigFlow, ConfigFlowResult
+from homeassistant.config_entries import (
+    ConfigEntry,
+    ConfigFlow,
+    ConfigFlowResult,
+    OptionsFlow,
+)
 from homeassistant.const import CONF_ADDRESS
+from homeassistant.core import callback
+from homeassistant.helpers.selector import (
+    NumberSelector,
+    NumberSelectorConfig,
+    NumberSelectorMode,
+)
 
-from .const import DEFAULT_NAME, DEVICE_NAME_PREFIX, DOMAIN, SERVICE_UUID
+from .const import (
+    CONF_INTERVAL_CHARGING,
+    CONF_INTERVAL_NOT_CHARGING,
+    CONF_INTERVAL_UNAVAILABLE,
+    DEFAULT_INTERVAL_CHARGING_MINUTES,
+    DEFAULT_INTERVAL_NOT_CHARGING_MINUTES,
+    DEFAULT_INTERVAL_UNAVAILABLE_MINUTES,
+    DEFAULT_NAME,
+    DEVICE_NAME_PREFIX,
+    DOMAIN,
+    MAX_INTERVAL_MINUTES,
+    MIN_INTERVAL_MINUTES,
+    SERVICE_UUID,
+)
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -35,10 +60,74 @@ def _is_supported(discovery_info: BluetoothServiceInfoBleak) -> bool:
     return name.startswith(DEVICE_NAME_PREFIX) and SERVICE_UUID in service_uuids
 
 
+INTERVAL_SELECTOR = NumberSelector(
+    NumberSelectorConfig(
+        min=MIN_INTERVAL_MINUTES,
+        max=MAX_INTERVAL_MINUTES,
+        step=1,
+        mode=NumberSelectorMode.BOX,
+        unit_of_measurement="min",
+    )
+)
+
+
+class RoidmiOptionsFlow(OptionsFlow):
+    """Handle options for the Roidmi X20 Lite integration."""
+
+    async def async_step_init(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """Manage polling interval options."""
+        if user_input is not None:
+            return self.async_create_entry(
+                data={
+                    key: round(float(user_input[key]))
+                    for key in (
+                        CONF_INTERVAL_NOT_CHARGING,
+                        CONF_INTERVAL_CHARGING,
+                        CONF_INTERVAL_UNAVAILABLE,
+                    )
+                }
+            )
+        options = self.config_entry.options
+        schema = vol.Schema(
+            {
+                vol.Required(
+                    CONF_INTERVAL_NOT_CHARGING,
+                    default=options.get(
+                        CONF_INTERVAL_NOT_CHARGING,
+                        DEFAULT_INTERVAL_NOT_CHARGING_MINUTES,
+                    ),
+                ): INTERVAL_SELECTOR,
+                vol.Required(
+                    CONF_INTERVAL_CHARGING,
+                    default=options.get(
+                        CONF_INTERVAL_CHARGING,
+                        DEFAULT_INTERVAL_CHARGING_MINUTES,
+                    ),
+                ): INTERVAL_SELECTOR,
+                vol.Required(
+                    CONF_INTERVAL_UNAVAILABLE,
+                    default=options.get(
+                        CONF_INTERVAL_UNAVAILABLE,
+                        DEFAULT_INTERVAL_UNAVAILABLE_MINUTES,
+                    ),
+                ): INTERVAL_SELECTOR,
+            }
+        )
+        return self.async_show_form(step_id="init", data_schema=schema)
+
+
 class RoidmiConfigFlow(ConfigFlow, domain=DOMAIN):
     """Handle a config flow for Roidmi X20 Lite."""
 
     VERSION = 1
+
+    @staticmethod
+    @callback
+    def async_get_options_flow(config_entry: ConfigEntry) -> RoidmiOptionsFlow:
+        """Return the options flow handler."""
+        return RoidmiOptionsFlow()
 
     def __init__(self) -> None:
         """Initialize the config flow."""

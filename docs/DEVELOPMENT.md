@@ -150,10 +150,16 @@ update both copies and add a test.
 ## Integration architecture
 
 - `config_flow.py` discovers a device by `0xFFD0` and a name starting with
-  `ROIDMI`, then creates an entry keyed by the BLE address.
+  `ROIDMI`, then creates an entry keyed by the BLE address. It also provides an
+  options flow for the three polling intervals (not charging, charging and
+  unavailable), each configurable from 1 to 10 minutes.
 - `coordinator.py` resolves the HA Bluetooth device with
   `async_ble_device_from_address`, connects with `bleak`, reads FFD1/FFD2/FFD3/
-  FFD4/FFD6, and disconnects. The default poll interval is 60 seconds.
+  FFD4/FFD6, and disconnects. Defaults are 5 minutes when not charging,
+  1 minute when charging and 5 minutes after failed polls. FFD4 firmware
+  versions are cached after the first successful read. Changing options reloads
+  the config entry.
+- The **Refresh now** button calls `async_refresh()` for an immediate poll.
 - Invalid frames (for example the short FFD2 command echo) do not overwrite the
   last valid state.
 - `async_reset_filter` writes `A2 52`, waits one second, and refreshes FFD3/FFD6.

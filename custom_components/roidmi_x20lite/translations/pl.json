@@ -12,6 +12,24 @@
       "no_devices_found": "Nie znaleziono obsługiwanego odkurzacza Roidmi. Upewnij się, że jest włączony lub się ładuje i znajduje się w zasięgu adaptera Bluetooth lub proxy."
     }
   },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Ustawienia Roidmi X20 Lite",
+        "description": "Wybierz częstotliwość odpytywania w minutach (1–10).",
+        "data": {
+          "interval_not_charging": "Odpytywanie, gdy nie jest ładowany",
+          "interval_charging": "Odpytywanie, gdy jest ładowany",
+          "interval_unavailable": "Odpytywanie, gdy nie odpowiada"
+        },
+        "data_description": {
+          "interval_not_charging": "Używane, gdy odkurzacz jest w trybie czuwania lub pracuje.",
+          "interval_charging": "Używane, gdy odkurzacz zgłasza ładowanie.",
+          "interval_unavailable": "Używane po nieudanych próbach połączenia, aż odkurzacz znów odpowie."
+        }
+      }
+    }
+  },
   "entity": {
     "sensor": {
       "battery": {
@@ -61,6 +79,9 @@
     "button": {
       "reset_filter": {
         "name": "Reset filtra"
+      },
+      "refresh_now": {
+        "name": "Odśwież teraz"
       }
     }
   },

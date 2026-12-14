@@ -12,6 +12,24 @@
       "no_devices_found": "No supported Roidmi vacuum was found. Make sure it is awake or charging and in range of a Bluetooth adapter or proxy."
     }
   },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Roidmi X20 Lite options",
+        "description": "Choose polling intervals in minutes (1–10).",
+        "data": {
+          "interval_not_charging": "Poll when not charging",
+          "interval_charging": "Poll when charging",
+          "interval_unavailable": "Poll when unavailable"
+        },
+        "data_description": {
+          "interval_not_charging": "Used while the vacuum is in standby or working.",
+          "interval_charging": "Used while the vacuum reports charging.",
+          "interval_unavailable": "Used after failed connection attempts until the vacuum responds again."
+        }
+      }
+    }
+  },
   "entity": {
     "sensor": {
       "battery": {
@@ -61,6 +79,9 @@
     "button": {
       "reset_filter": {
         "name": "Reset filter"
+      },
+      "refresh_now": {
+        "name": "Refresh now"
       }
     }
   },

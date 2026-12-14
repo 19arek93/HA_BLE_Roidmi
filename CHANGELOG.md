@@ -7,6 +7,16 @@ and this project follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-14
+
+### Added
+
+- Options flow to configure polling intervals from 1 to 10 minutes: not
+  charging (default 5 minutes), charging (default 1 minute) and unavailable
+  (default 5 minutes, used after failed connection attempts).
+- **Refresh now** button for an immediate poll.
+- Firmware versions (`FFD4`) are cached after the first successful read.
+
 ## [0.3.0] - 2026-12-14
 
 ### Added
@@ -72,7 +82,8 @@ and this project follows [Semantic Versioning](https://semver.org/).
 - Lovelace dashboard example and Polish/English UI translations.
 - HACS metadata, MIT license and protocol unit tests.
 
-[Unreleased]: https://github.com/19arek93/HA_BLE_Roidmi/compare/v0.3.0...HEAD
+[Unreleased]: https://github.com/19arek93/HA_BLE_Roidmi/compare/v0.4.0...HEAD
+[0.4.0]: https://github.com/19arek93/HA_BLE_Roidmi/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/19arek93/HA_BLE_Roidmi/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/19arek93/HA_BLE_Roidmi/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/19arek93/HA_BLE_Roidmi/releases/tag/v0.1.0

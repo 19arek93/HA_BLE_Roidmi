@@ -1,0 +1,65 @@
+{
+  "config": {
+    "flow": {
+      "bluetooth_confirm": {
+        "title": "Dodaj Roidmi X20 Lite",
+        "description": "Czy chcesz dodać {name} ({address})?"
+      }
+    },
+    "abort": {
+      "already_configured": "Urządzenie jest już skonfigurowane.",
+      "not_supported": "To urządzenie Bluetooth nie jest obsługiwanym odkurzaczem Roidmi.",
+      "no_devices_found": "Nie znaleziono obsługiwanego odkurzacza Roidmi. Upewnij się, że jest włączony lub się ładuje i znajduje się w zasięgu adaptera Bluetooth lub proxy."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "battery": {
+        "name": "Bateria"
+      },
+      "voltage": {
+        "name": "Napięcie baterii"
+      },
+      "state": {
+        "name": "Stan"
+      },
+      "filter_remaining": {
+        "name": "Pozostały filtr"
+      },
+      "filter_used": {
+        "name": "Czas użycia filtra"
+      },
+      "error": {
+        "name": "Błąd"
+      },
+      "raw_battery": {
+        "name": "Bateria z urządzenia (surowa)"
+      },
+      "total_use": {
+        "name": "Całkowity czas pracy"
+      },
+      "total_clean": {
+        "name": "Całkowity czas sprzątania"
+      },
+      "low_speed_power": {
+        "name": "Moc niskiego biegu"
+      },
+      "firmware": {
+        "name": "Oprogramowanie"
+      }
+    },
+    "binary_sensor": {
+      "charging": {
+        "name": "Ładowanie"
+      },
+      "problem": {
+        "name": "Problem"
+      }
+    },
+    "button": {
+      "reset_filter": {
+        "name": "Reset filtra"
+      }
+    }
+  }
+}

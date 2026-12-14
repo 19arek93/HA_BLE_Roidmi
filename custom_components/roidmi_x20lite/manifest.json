@@ -1,0 +1,19 @@
+{
+  "domain": "roidmi_x20lite",
+  "name": "Roidmi X20 Lite",
+  "version": "0.1.0",
+  "bluetooth": [
+    {
+      "connectable": true,
+      "service_uuid": "0000ffd0-0000-1000-8000-00805f9b34fb"
+    }
+  ],
+  "codeowners": ["@19arek93"],
+  "config_flow": true,
+  "connectivity": ["bluetooth"],
+  "dependencies": ["bluetooth_adapters"],
+  "documentation": "https://github.com/19arek93/HA_BLE_Roidmi",
+  "integration_type": "device",
+  "iot_class": "local_polling",
+  "issue_tracker": "https://github.com/19arek93/HA_BLE_Roidmi/issues"
+}

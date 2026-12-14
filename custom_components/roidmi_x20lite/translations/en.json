@@ -1,0 +1,65 @@
+{
+  "config": {
+    "flow": {
+      "bluetooth_confirm": {
+        "title": "Add Roidmi X20 Lite",
+        "description": "Do you want to add {name} ({address})?"
+      }
+    },
+    "abort": {
+      "already_configured": "Device is already configured.",
+      "not_supported": "This Bluetooth device is not a supported Roidmi vacuum.",
+      "no_devices_found": "No supported Roidmi vacuum was found. Make sure it is awake or charging and in range of a Bluetooth adapter or proxy."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "battery": {
+        "name": "Battery"
+      },
+      "voltage": {
+        "name": "Battery voltage"
+      },
+      "state": {
+        "name": "State"
+      },
+      "filter_remaining": {
+        "name": "Filter remaining"
+      },
+      "filter_used": {
+        "name": "Filter used time"
+      },
+      "error": {
+        "name": "Error"
+      },
+      "raw_battery": {
+        "name": "Reported battery (raw)"
+      },
+      "total_use": {
+        "name": "Total use time"
+      },
+      "total_clean": {
+        "name": "Total cleaning time"
+      },
+      "low_speed_power": {
+        "name": "Low-speed power"
+      },
+      "firmware": {
+        "name": "Firmware"
+      }
+    },
+    "binary_sensor": {
+      "charging": {
+        "name": "Charging"
+      },
+      "problem": {
+        "name": "Problem"
+      }
+    },
+    "button": {
+      "reset_filter": {
+        "name": "Reset filter"
+      }
+    }
+  }
+}

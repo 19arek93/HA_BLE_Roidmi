@@ -1,0 +1,32 @@
+# Przykładowa karta Lovelace dla integracji Roidmi X20 Lite.
+# Nazwy encji mogą się różnić w zależności od nazwy urządzenia w HA.
+type: vertical-stack
+cards:
+  - type: entities
+    title: Roidmi X20 Lite
+    state_color: true
+    entities:
+      - entity: sensor.roidmi_x20_lite_battery
+        name: Bateria (szacowana)
+      - entity: sensor.roidmi_x20_lite_battery_voltage
+        name: Napięcie
+      - entity: binary_sensor.roidmi_x20_lite_charging
+        name: Ładowanie
+      - entity: sensor.roidmi_x20_lite_state
+        name: Stan
+      - entity: sensor.roidmi_x20_lite_filter_remaining
+        name: Pozostały filtr
+      - entity: sensor.roidmi_x20_lite_error
+        name: Błąd
+      - entity: button.roidmi_x20_lite_reset_filter
+        name: Reset filtra
+  - type: gauge
+    entity: sensor.roidmi_x20_lite_battery
+    name: Bateria
+    unit: "%"
+    min: 0
+    max: 100
+    severity:
+      green: 50
+      yellow: 20
+      red: 0

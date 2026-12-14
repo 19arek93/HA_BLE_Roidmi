@@ -54,8 +54,10 @@ class RoidmiProtocolTests(unittest.TestCase):
         # The device returns a short echo of the last FFD2 write. It must not
         # overwrite the last valid state.
         self.assertFalse(data.apply_frame("FFD2", bytes.fromhex("a2 52")))
-        self.assertEqual(data.work_state, "charging")
-        self.assertTrue(data.is_charging)
+        self.assertTrue(data.apply_frame("FFD2", bytes.fromhex("a2 53 51 00 09 f6 02 4b")))
+        self.assertFalse(data.apply_frame("FFD2", bytes.fromhex("a2 51 0c e4")))
+        self.assertEqual(data.work_state, "standby")
+        self.assertEqual(data.low_speed_power, 2550)
 
     def test_filter_before_and_after_reset(self) -> None:
         data = RoidmiData()

@@ -139,6 +139,7 @@ class RoidmiCoordinator(DataUpdateCoordinator[RoidmiData]):
 
     async def async_set_low_speed_power(self, power: int) -> None:
         """Set the default low-speed power (the mode used when starting)."""
+        command = CMD_SET_LOW_SPEED_PREFIX + power.to_bytes(2, "big")
         async with self._connect_lock:
             ble_device = bluetooth.async_ble_device_from_address(
                 self.hass, self.address, connectable=True
@@ -152,22 +153,48 @@ class RoidmiCoordinator(DataUpdateCoordinator[RoidmiData]):
                 client = BleakClient(ble_device, timeout=20)
                 try:
                     await client.connect()
-                    await client.write_gatt_char(
-                        CHAR_STATE,
-                        CMD_SET_LOW_SPEED_PREFIX + power.to_bytes(2, "big"),
-                        response=False,
-                    )
-                    await asyncio.sleep(0.8)
-
+                    await client.write_gatt_char(CHAR_STATE, command, response=False)
                     data = self.data.copy() if self.data is not None else RoidmiData()
-                    value = bytes(await client.read_gatt_char(CHAR_STATE))
-                    if not data.apply_frame("FFD2", value):
-                        # Some writes leave a short echo in FFD2; read once more.
-                        await asyncio.sleep(0.5)
-                        value = bytes(await client.read_gatt_char(CHAR_STATE))
-                        data.apply_frame("FFD2", value)
+                    if not await self._wait_for_low_speed_power(client, command, data, power):
+                        raise BleakError(
+                            f"Vacuum did not confirm low-speed power {power}"
+                        )
                     self.async_set_updated_data(data)
                 finally:
                     if client.is_connected:
                         with contextlib.suppress(Exception):
                             await client.disconnect()
+
+    async def _wait_for_low_speed_power(
+        self,
+        client: BleakClient,
+        command: bytes,
+        data: RoidmiData,
+        power: int,
+    ) -> bool:
+        """Poll FFD2 until the requested low-speed power is confirmed.
+
+        Right after a write the vacuum can briefly return the 4-byte command
+        echo (for example ``a2 51 0c e4``) or the previous state frame. Poll
+        until a valid frame carries the requested value, resending the command
+        once if it was not accepted within the first 1.5 seconds.
+        """
+        loop = asyncio.get_running_loop()
+        started = loop.time()
+        deadline = started + 3.0
+        resent = False
+        while loop.time() < deadline:
+            await asyncio.sleep(0.25)
+            try:
+                value = bytes(await client.read_gatt_char(CHAR_STATE))
+            except BleakError as err:
+                _LOGGER.debug("Roidmi FFD2 read while confirming power failed: %s", err)
+                if not client.is_connected:
+                    return False
+                continue
+            if value and data.apply_frame("FFD2", value) and data.low_speed_power == power:
+                return True
+            if not resent and loop.time() - started >= 1.5:
+                await client.write_gatt_char(CHAR_STATE, command, response=False)
+                resent = True
+        return False

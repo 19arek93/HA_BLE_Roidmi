@@ -157,8 +157,10 @@ update both copies and add a test.
 - Invalid frames (for example the short FFD2 command echo) do not overwrite the
   last valid state.
 - `async_reset_filter` writes `A2 52`, waits one second, and refreshes FFD3/FFD6.
-- `async_set_low_speed_power` writes `A2 51 HH LL`, waits 0.8 s, reads FFD2,
-  and retries once if the first read is a command echo.
+- `async_set_low_speed_power` writes `A2 51 HH LL` and polls FFD2 for up to
+  3 seconds until a valid state frame contains the requested value. If the
+  vacuum does not confirm within 1.5 s, the command is resent once. This handles
+  the transient 4-byte command echo returned right after a write.
 - All entities inherit from `RoidmiEntity`; the device registry entry is keyed by
   the BLE address.
 

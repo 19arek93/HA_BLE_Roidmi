@@ -168,11 +168,14 @@ Known values from the vendor code:
 | 10400 | 300 W |
 | 14000 | 400 W |
 
-On the tested X20 Lite, writing `A2 51 09 F6` (60 W) and `A2 51 0C E4` (80 W)
-worked, and the next `FFD2` read returned the new value in a valid state frame.
-Values other than 60 W / 80 W were not tested on this unit. The integration
-exposes all known values; an unsupported value may be ignored by a particular
-firmware.
+On the tested X20 Lite (BLE `V0.0.6`, MCU `V0.1.3`), all 11 values in the table
+were written and confirmed by a subsequent valid `FFD2` state frame, using both
+the 4-byte and 5-byte command variants. The vendor app's default low-speed UI
+only offers the three values 60 W, 80 W and 100 W; the remaining constants are
+also used elsewhere in the vendor code (for example for high/super speed battery
+estimates), and this firmware accepts and stores them as well. Physical suction
+or power draw at startup was not measured independently, so a value outside
+60/80/100 W should be treated as experimental.
 
 ## FFD3 — usage counters
 
@@ -317,15 +320,19 @@ Writes to `FFD2` use **Write Without Response**.
 | Command | Frame | Status on X20 Lite |
 |---|---|---|
 | Reset HEPA filter counter | `A2 52` | **verified**: HEPA counter went to 0, filter 100% |
-| Set default low-speed power | `A2 51 HH LL` | **verified** for 60 W (`09 F6`) and 80 W (`0C E4`) |
+| Set default low-speed power | `A2 51 HH LL` | **verified** for all listed 60–400 W values (also with trailing `00`) |
 | Set numeric display type | `A2 55` / `A2 56` | not applicable: X20 Lite has no screen and reports display type `0`; not tested |
 | Screen light duration | `A2 57 XX` | not applicable / untested (no screen) |
 | Screen luminance | `A7 80 XX` on FFD7 | not available: X20 Lite has no FFD7 |
 | Filter type / filter time | FFD7 commands | not available: X20 Lite has no FFD7 |
 | Firmware update | FFD5 / FFD8 / FEF5 | out of scope; not implemented |
 
-The 5-byte variant `A2 51 HH LL 00` appears in some vendor code paths; the
-4-byte variant was verified on this device and is used by the integration.
+Both command variants were verified on this device: the 4-byte `A2 51 HH LL`
+used by the integration and the 5-byte `A2 51 HH LL 00` from some vendor code
+paths. After a write, `FFD2` can briefly return the 4-byte command echo (for
+example `a2 51 0c e4`) before switching to the valid 8-byte state frame after
+roughly half a second. The integration polls `FFD2` until the requested value
+appears in a valid state frame.
 
 ## Battery estimation
 

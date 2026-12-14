@@ -27,6 +27,12 @@ and this project follows [Semantic Versioning](https://semver.org/).
 - Write tools require `--yes` before sending a command to the vacuum.
 - `.gitignore` now also excludes `.env` files, secrets directories and common
   key/token file extensions.
+- Low-speed power writes now poll FFD2 until the requested value is confirmed,
+  ignoring the transient `A2 51` command echo and stale reads; the command is
+  resent once after 1.5 s without confirmation.
+- Verified all 11 low-speed power values (60–400 W) on a real X20 Lite with both
+  4-byte and 5-byte `A2 51` command variants; documented that the vendor app UI
+  only offers 60/80/100 W for the default low-speed setting.
 
 ## [0.2.0] - 2026-12-14
 

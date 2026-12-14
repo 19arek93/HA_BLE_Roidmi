@@ -128,9 +128,11 @@ has a different name.
   load, so the result may differ from the LED indication.
 - Filter reset was confirmed on the X20 Lite (after the reset
   `hepa_used_seconds` = 0 and the filter shows 100%).
-- The default low-speed power is written with `A2 51` on `FFD2`; 60 W and 80 W
-  were confirmed on the device. Not every protocol value is necessarily
-  accepted by every X20 Lite firmware.
+- The default low-speed power is written with `A2 51` on `FFD2`; all listed
+  60–400 W values were confirmed by readback on the test X20 Lite. The vendor
+  app only exposes 60/80/100 W for the default low-speed setting, and actual
+  suction/startup behavior for the other values was not measured independently.
+  Not every protocol value is necessarily accepted by every firmware.
 - If the vacuum is out of range, the entities become unavailable; this is
   normal for BLE.
 - If HA is far from the charger, add an ESPHome Bluetooth proxy nearby.

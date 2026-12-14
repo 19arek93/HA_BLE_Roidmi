@@ -50,7 +50,7 @@ address observed during development is not needed to reproduce the tests.
 | FFD4 firmware versions | Verified | `V0.1.3` / `V0.0.6` |
 | FFD6 error frame `OK` | Verified | `a6 51 51 51 51 00 01 f0` |
 | HEPA filter reset (`A2 52`) | Verified | HEPA 44545 s -> 0 s; filter 0% -> 100%; errors `OK` |
-| Low-speed power 60 W <-> 80 W (`A2 51`) | Verified readback | FFD2 returned `3300` then restored `2550` |
+| Low-speed power 60–400 W (`A2 51`) | Verified readback | All 11 values in `docs/PROTOCOL.md` confirmed in valid FFD2 state frames; 4-byte and 5-byte commands both work |
 | Vacuum starts in the configured power | Not measured independently | FFD2 setting readback is verified; startup behavior was not bench-measured |
 | Idle BLE disconnect | Verified | dropped after ~2–4 s without activity |
 | No pairing / auth required | Verified on test unit | direct reads and writes succeeded |
@@ -60,7 +60,7 @@ address observed during development is not needed to reproduce the tests.
 | Other error codes (0x52–0x56, 0xF9, 0x3857) | Not reproduced | mapping taken from vendor plugin |
 | State `closed` (`0x52`) | Not observed | mapping from vendor plugin |
 | Display type / screen-light commands | Not applicable / untested | X20 Lite has no screen; FFD2 byte 3 = 0; FFD7 absent |
-| Other low-speed values (100–400 W) | Not tested on hardware | protocol values from vendor plugin |
+| Other low-speed values (100–400 W) | Verified readback | Accepted and stored by firmware; vendor app UI only offers 60/80/100 W for default low speed; actual motor response not measured |
 | Firmware update / OTA | Not implemented | FFD5/FEF5/FFD8 out of scope |
 
 ## Observed counter behavior

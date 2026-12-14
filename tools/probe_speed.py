@@ -16,17 +16,57 @@ FFD3 = "0000ffd3-0000-1000-8000-00805f9b34fb"
 FFD6 = "0000ffd6-0000-1000-8000-00805f9b34fb"
 
 
-async def read(client: BleakClient, state: RoidmiState, out) -> None:
-    for short, uuid in (("FFD1", FFD1), ("FFD2", FFD2), ("FFD3", FFD3), ("FFD6", FFD6)):
+def parse_powers(value: str) -> list[int]:
+    try:
+        powers = [int(item.strip()) for item in value.split(",") if item.strip()]
+    except ValueError as err:
+        raise argparse.ArgumentTypeError("powers must be comma-separated integers") from err
+    if not powers or any(not 0 <= power <= 0xFFFF for power in powers):
+        raise argparse.ArgumentTypeError("powers must be integers between 0 and 65535")
+    return powers
+
+
+async def read(client: BleakClient, state: RoidmiState, out, chars=None) -> None:
+    selected = chars or (("FFD1", FFD1), ("FFD2", FFD2), ("FFD3", FFD3), ("FFD6", FFD6))
+    for short, uuid in selected:
         value = bytes(await client.read_gatt_char(uuid))
         out(f"READ {short}: {value.hex(' ')}")
+        if short == "FFD2" and len(value) == 4 and value[:2] == b"\xa2\x51":
+            echo_power = (value[2] << 8) | value[3]
+            out(f"  -> command echo A2 51 {echo_power} (0x{echo_power:04x}); no state frame")
+            continue
         for change in apply_frame(state, short, value):
             out(f"  -> {change}")
+
+
+async def read_ffd2_with_retry(client: BleakClient, state: RoidmiState, out) -> None:
+    for attempt in range(1, 4):
+        try:
+            await read(client, state, out, (("FFD2", FFD2),))
+            return
+        except Exception as exc:
+            out(f"FFD2 read attempt {attempt} failed: {type(exc).__name__}: {exc}")
+            if not client.is_connected:
+                return
+            await asyncio.sleep(0.4)
 
 
 async def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--address", default=os.environ.get("ROIDMI_ADDRESS", ""))
+    parser.add_argument(
+        "--powers",
+        type=parse_powers,
+        default=parse_powers("3300,2550"),
+        help="comma-separated raw power values to test (default: 3300,2550)",
+    )
+    parser.add_argument(
+        "--variant",
+        choices=("4", "5"),
+        default="4",
+        help="4-byte A2 51 HH LL or 5-byte A2 51 HH LL 00 command",
+    )
+    parser.add_argument("--delay", type=float, default=1.0, help="wait after each write")
     parser.add_argument("--yes", action="store_true", help="confirm the write to the vacuum")
     args = parser.parse_args()
     if not args.address:
@@ -45,33 +85,43 @@ async def main() -> None:
         fh.write(line + "\n")
         fh.flush()
 
-    client = BleakClient(args.address, timeout=20.0)
     state = RoidmiState()
+    before = BleakClient(args.address, timeout=20.0)
     try:
-        await client.connect()
+        await before.connect()
+        out("## BEFORE")
         out("connected=True")
-        out("\n## BEFORE")
-        await read(client, state, out)
+        await read(before, state, out)
         out(format_state(state))
-
-        for power in (3300, 2550):
-            out(f"\n## WRITE FFD2: A2 51 {power >> 8:02X} {power & 0xff:02X} ({power})")
-            await client.write_gatt_char(
-                FFD2, bytes([0xA2, 0x51, power >> 8, power & 0xFF]), response=False
-            )
-            out("write sent")
-            await asyncio.sleep(1.5)
-            probe = RoidmiState()
-            try:
-                await read(client, probe, out)
-            except Exception as exc:
-                out(f"read after write failed: {type(exc).__name__}: {exc}")
-            await asyncio.sleep(0.5)
+    except Exception as exc:
+        out(f"initial read failed: {type(exc).__name__}: {exc}")
     finally:
-        if client.is_connected:
-            await client.disconnect()
-        out(f"Log: {path}")
-        fh.close()
+        if before.is_connected:
+            await before.disconnect()
+        await asyncio.sleep(0.3)
+
+    for power in args.powers:
+        command = bytes([0xA2, 0x51, power >> 8, power & 0xFF])
+        if args.variant == "5":
+            command += b"\x00"
+        out(f"\n## WRITE FFD2 ({args.variant}-byte): {command.hex(' ')} ({power})")
+        client = BleakClient(args.address, timeout=20.0)
+        probe = RoidmiState()
+        try:
+            await client.connect()
+            await client.write_gatt_char(FFD2, command, response=False)
+            out("write sent")
+            await asyncio.sleep(args.delay)
+            await read_ffd2_with_retry(client, probe, out)
+        except Exception as exc:
+            out(f"write/test failed: {type(exc).__name__}: {exc}")
+        finally:
+            if client.is_connected:
+                await client.disconnect()
+            await asyncio.sleep(0.3)
+
+    out(f"Log: {path}")
+    fh.close()
 
 
 if __name__ == "__main__":

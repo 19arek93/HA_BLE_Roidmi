@@ -1,109 +1,120 @@
-# Roidmi X20 Lite — integracja Home Assistant
+# Roidmi X20 Lite — Home Assistant integration
 
-Natywna (lokalna, po Bluetooth LE) integracja Home Assistant dla odkurzacza
-**Roidmi X20 Lite**, znanego w reklamie BLE jako **ROIDMI NEX Vacuum**.
-Nie wymaga aplikacji producenta, konta Xiaomi ani chmury.
+A local Bluetooth LE integration for the **Roidmi X20 Lite** cordless vacuum,
+advertised over BLE as **ROIDMI NEX Vacuum**. It does not require the vendor
+app, a Xiaomi account, or cloud access.
 
-## Co robi
+## What it does
 
-- Łączy się bezpośrednio z odkurzaczem przez Bluetooth LE (usługa `0xFFD0`).
-- Odczytuje baterię, napięcie, stan pracy, ładowanie, stan filtra HEPA, błędy,
-  liczniki pracy i wersje oprogramowania.
-- Pozwala **wyzerować licznik filtra HEPA** przyciskiem w Home Assistant.
-- Pokazuje wszystko jako standardowe encje HA — wystarczy zwykła karta Lovelace.
+- Connects directly to the vacuum over Bluetooth LE (service `0xFFD0`).
+- Reads battery, voltage, working state, charging state, HEPA filter status,
+  errors, usage counters and firmware versions.
+- Allows **resetting the HEPA filter counter** from Home Assistant.
+- Exposes everything as standard HA entities — a normal Lovelace card is enough.
 
-## Założenia
+## Requirements
 
-- Home Assistant z działającym Bluetooth albo ESPHome Bluetooth proxy
-  (wymagane połączenie GATT, nie tylko nasłuch reklam).
-- Odkurzacz musi być w zasięgu adaptera/proxy — najlepiej w miejscu ładowania.
-- W danym momencie odkurzacz obsługuje jedno połączenie BLE. Gdy HA jest
-  połączone, aplikacja producenta nie połączy się równocześnie.
-- Odkurzacz sam rozłącza bezczynne połączenie po około 4 sekundach. Integracja
-  łączy się więc cyklicznie (domyślnie co 60 s), odczytuje dane i rozłącza.
+- Home Assistant with working Bluetooth or an ESPHome Bluetooth proxy
+  (GATT connections are required, not just passive advertisements).
+- The vacuum must be within range of the adapter/proxy — ideally at its
+  charging spot.
+- The vacuum accepts only one BLE connection at a time. While HA is connected,
+  the vendor app cannot connect at the same time.
+- The vacuum drops idle BLE connections after roughly four seconds. The
+  integration therefore connects periodically (60 seconds by default), reads
+  the data, and disconnects.
 
-## Jak to działa
+## How it works
 
-Protokół został ustalony na podstawie publicznego kodu rodziny Roidmi cleaner
-(`devbis/ble2mqtt`, licencja MIT), wtyczki Xiaomi Home `roidmi.cleaner.v382`
-(używanej wyłącznie jako dokumentacja) oraz własnych nagrań z odkurzacza X20 Lite
-(firmware V0.0.6, MCU V0.1.3).
+The protocol was established from the public Roidmi cleaner family code
+(`devbis/ble2mqtt`, MIT license), the Xiaomi Home plugin
+`roidmi.cleaner.v382` (used as documentation only), and our own captures from
+an X20 Lite (firmware V0.0.6, MCU V0.1.3).
 
-| Charakterystyka | Zawartość |
+| Characteristic | Contents |
 |---|---|
-| `FFD1` | napięcie pakietu (centywolty), bajt „procentu” (w X20 Lite zawsze 0), czas podświetlenia |
-| `FFD2` | stan pracy (`0x51` praca, `0x53` czuwanie, `0x54/0x55` ładowanie), tryb, moc niskiego biegu; tu wysyła się reset filtra (`A2 52`) |
-| `FFD3` | liczniki: całkowity czas, czas sprzątania, czas użycia filtra HEPA |
-| `FFD4` | wersja MCU / BLE / UI |
-| `FFD6` | kody błędów (szczotka, pojemnik, temperatura, filtr) |
+| `FFD1` | pack voltage (centivolts), reported battery byte (always 0 on X20 Lite), screen-light duration |
+| `FFD2` | working state (`0x51` working, `0x53` standby, `0x54/0x55` charging), speed mode, low-speed power; filter reset (`A2 52`) is written here |
+| `FFD3` | counters: total runtime, cleaning time, HEPA filter usage time |
+| `FFD4` | MCU / BLE / UI versions |
+| `FFD6` | error codes (brush, dust bin, temperature, filter) |
 
-**Procent baterii** jest szacowany z napięcia pakietu 8S Li-ion, ponieważ
-X20 Lite nie podaje użytecznego procentu w BLE (bajt w `FFD1` jest stale `0`).
-Surowa wartość jest dostępna jako encja diagnostyczna. Pełne naładowanie
-obserwowano przy około 32,6–33,6 V.
+**Battery percentage** is estimated from the 8S Li-ion pack voltage because
+the X20 Lite does not report a usable percentage over BLE (the `FFD1` byte is
+always `0`). The raw value is still available as a diagnostic entity. Full
+charge was observed at approximately 32.6–33.6 V.
 
-## Uruchomienie
+## Installation
 
-### HACS (zalecane)
+### HACS (recommended)
 
-1. HACS → Integracje → menu → **Custom repositories**.
-2. Dodaj adres `https://github.com/19arek93/HA_BLE_Roidmi` jako kategorię **Integration**.
-3. Zainstaluj **Roidmi X20 Lite** i uruchom ponownie Home Assistant.
-4. Położyć odkurzacz w zasięgu Bluetooth HA (np. na ładowarce).
-5. Ustawienia → Urządzenia i usługi → **Dodaj integrację** → „Roidmi X20 Lite”.
-   Urządzenie powinno zostać wykryte automatycznie; wystarczy potwierdzić.
+1. HACS → Integrations → menu → **Custom repositories**.
+2. Add `https://github.com/19arek93/HA_BLE_Roidmi` as an **Integration**.
+3. Install **Roidmi X20 Lite** and restart Home Assistant.
+4. Place the vacuum within range of HA Bluetooth (for example, on its charger).
+5. Settings → Devices & services → **Add integration** → “Roidmi X20 Lite”.
+   The device should be discovered automatically; confirm it to finish setup.
 
-### Ręcznie
+### Manual
 
-Skopiuj katalog `custom_components/roidmi_x20lite` do
-`config/custom_components/` w Home Assistant i uruchom ponownie HA.
+Copy the `custom_components/roidmi_x20lite` directory to
+`config/custom_components/` in Home Assistant and restart HA.
 
-## Encje
+## Entities
 
-- `sensor.*_battery` — bateria % (szacowana z napięcia; atrybuty: surowy procent, napięcie)
-- `sensor.*_battery_voltage` — napięcie pakietu (V)
-- `sensor.*_state` — stan: `working`, `standby`, `charging`, `closed`
-- `binary_sensor.*_charging` — ładowanie
-- `sensor.*_filter_remaining` — pozostały filtr HEPA (%)
-- `sensor.*_filter_used` — czas użycia filtra (h)
-- `sensor.*_error` — aktywny błąd lub `OK`
+- `sensor.*_battery` — battery % (estimated from voltage; attributes include the raw percentage and voltage)
+- `sensor.*_battery_voltage` — pack voltage (V)
+- `sensor.*_state` — state: `working`, `standby`, `charging`, `closed`
+- `binary_sensor.*_charging` — charging
+- `sensor.*_filter_remaining` — remaining HEPA filter life (%)
+- `sensor.*_filter_used` — filter usage time (h)
+- `sensor.*_error` — active error or `OK`
 - `binary_sensor.*_problem` — problem (device class `problem`)
-- `button.*_reset_filter` — reset licznika filtra HEPA
-- encje diagnostyczne: napięcie, surowy procent, liczniki, wersje, moc niskiego biegu
+- `button.*_reset_filter` — reset the HEPA filter counter
+- diagnostic entities: voltage, raw battery percentage, counters, versions,
+  low-speed power
 
-## Karta w Home Assistant
+## Home Assistant card
 
-Przykład: [`examples/dashboard.yaml`](examples/dashboard.yaml).
-Wystarczy wkleić do edytora karty Lovelace i poprawić nazwy encji, jeśli Twoje
-urządzenie ma inną nazwę.
+Example: [`examples/dashboard.yaml`](examples/dashboard.yaml).
+Paste it into the Lovelace card editor and adjust the entity IDs if your device
+has a different name.
 
-## Ograniczenia
+## Limitations
 
-- Bateria jest **szacowana**, nie mierzona; pod obciążeniem napięcie spada,
-  więc wynik może się różnić od wskazania diod.
-- Reset filtra został potwierdzony na X20 Lite (po resecie `hepa_used_seconds`
-  = 0, filtr = 100%).
-- Zmiana mocy niskiego biegu (`A2 51`) jest znana z protokołu, ale nie jest
-  jeszcze wystawiona w tej wersji.
-- Brak odkurzacza w zasięgu = encje niedostępne; to normalne dla BLE.
-- Jeśli HA stoi daleko od ładowarki, dodaj ESPHome Bluetooth proxy w pobliżu.
+- The battery percentage is **estimated**, not measured; voltage sags under
+  load, so the result may differ from the LED indication.
+- Filter reset was confirmed on the X20 Lite (after the reset
+  `hepa_used_seconds` = 0 and the filter shows 100%).
+- Low-speed power change (`A2 51`) is known from the protocol but is not exposed
+  in this version.
+- If the vacuum is out of range, the entities become unavailable; this is
+  normal for BLE.
+- If HA is far from the charger, add an ESPHome Bluetooth proxy nearby.
 
-## Wersjonowanie
+## Versioning
 
-- `0.1.0` — pierwsza wersja: odczyt danych, reset filtra HEPA, karta Lovelace.
+- `0.1.0` — first release: data polling, HEPA filter reset, Lovelace card.
 
-## Narzędzia diagnostyczne
+## Diagnostic tools
 
-Katalog `tools/` zawiera skrypty użyte do zbadania protokołu (skan BLE, odczyt
-GATT, dekoder ramek, logowanie ładowania, test resetu filtra). Wymagają
-Pythona i biblioteki `bleak`; nie są potrzebne do działania integracji.
+The `tools/` directory contains the scripts used to investigate the protocol
+(BLE scan, GATT read, frame decoder, charging logger, filter reset test). They
+require Python and the `bleak` package; they are not needed for the integration
+itself.
 
-## Źródła i podziękowania
+## Sources and credits
 
 - [`devbis/ble2mqtt`](https://github.com/devbis/ble2mqtt) — open-source (MIT)
-  implementacja protokołu Roidmi cleaner; issue #82 „Support for Roidmi NEX2 Pro”.
-- Wtyczka Xiaomi Home `roidmi.cleaner.v382` — wykorzystana jako dokumentacja
-  protokołu, bez kopiowania kodu.
+  implementation of the Roidmi cleaner protocol; issue #82 “Support for Roidmi
+  NEX2 Pro”.
+- Xiaomi Home plugin `roidmi.cleaner.v382` — used as protocol documentation,
+  without copying vendor code.
 - [Gadgetbridge PR #6674](https://codeberg.org/Freeyourgadget/Gadgetbridge/pulls/6674)
-  — obsługa starszego Roidmi F8; stamtąd pochodzi podejście „procent z napięcia”.
-- Własne nagrania BLE z odkurzacza X20 Lite (usługa 0xFFD0, FFD1–FFD6).
+  — support for the older Roidmi F8; the voltage-based percentage approach
+  comes from there.
+- Our own BLE captures from the X20 Lite (service 0xFFD0, FFD1–FFD6).
+
+## License
+
+MIT — see [LICENSE](LICENSE).

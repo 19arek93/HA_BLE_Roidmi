@@ -1,5 +1,5 @@
 const DOMAIN = "roidmi_x20lite";
-const CARD_VERSION = "0.7.1";
+const CARD_VERSION = "0.8.0";
 const CARD_TYPE = "roidmi-x20lite-card";
 const EDITOR_TYPE = "roidmi-x20lite-card-editor";
 const IMAGE_URL = new URL("./roidmi-x20lite.webp", import.meta.url).href;
@@ -25,8 +25,7 @@ const STRINGS = {
     error_detected: "Detected",
     power: "Power",
     reset_filter: "Reset filter",
-    confirm_reset: "Confirm reset",
-    cancel: "Cancel",
+    confirm_reset_message: "Reset the HEPA filter counter?",
     refresh_now: "Refresh now",
     refreshing: "Refreshing…",
     polling: "Polling intervals",
@@ -59,8 +58,7 @@ const STRINGS = {
     error_detected: "Wykryto",
     power: "Moc",
     reset_filter: "Reset filtra",
-    confirm_reset: "Potwierdź reset",
-    cancel: "Anuluj",
+    confirm_reset_message: "Zresetować licznik filtra HEPA?",
     refresh_now: "Odśwież teraz",
     refreshing: "Odświeżanie…",
     polling: "Interwały odpytywania",
@@ -165,7 +163,15 @@ const CARD_STYLES = `
     min-width: 0;
   }
 
+  .title-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+  }
+
   .title {
+    min-width: 0;
     font-size: 16px;
     font-weight: 600;
     line-height: 1.3;
@@ -346,9 +352,9 @@ const CARD_STYLES = `
   .stat {
     display: flex;
     flex-direction: column;
-    gap: 4px;
+    gap: 3px;
     min-width: 0;
-    padding: 8px 9px;
+    padding: 5px 9px;
     border-radius: 10px;
     background: color-mix(in srgb, var(--primary-text-color, #1f2937) 4%, transparent);
   }
@@ -358,6 +364,7 @@ const CARD_STYLES = `
     align-items: center;
     gap: 4px;
     min-width: 0;
+    min-height: 22px;
     color: var(--secondary-text-color, #6b7280);
     font-size: 10px;
     font-weight: 600;
@@ -372,9 +379,49 @@ const CARD_STYLES = `
   }
 
   .stat-top span {
+    flex: 1 1 auto;
+    min-width: 0;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
+  }
+
+  .icon-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 auto;
+    width: 22px;
+    height: 22px;
+    padding: 0;
+    border: none;
+    border-radius: 7px;
+    background: var(--primary-color, #03a9f4);
+    color: var(--text-primary-color, #fff);
+    cursor: pointer;
+    transition: filter 0.15s ease, opacity 0.15s ease;
+  }
+
+  .stat-top .icon-btn {
+    margin-left: auto;
+  }
+
+  .icon-btn ha-icon {
+    --mdc-icon-size: 14px;
+  }
+
+  .icon-btn:not(:disabled):hover {
+    filter: brightness(0.95);
+  }
+
+  .icon-btn:disabled {
+    cursor: default;
+    opacity: 0.45;
+  }
+
+  .icon-btn:focus-visible {
+    outline: 2px solid var(--primary-color, #03a9f4);
+    outline-offset: 2px;
   }
 
   .stat-value {
@@ -464,88 +511,10 @@ const CARD_STYLES = `
     opacity: 0.55;
   }
 
-  .actions {
-    display: flex;
-    gap: 8px;
-  }
-
-  .btn {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 6px;
-    flex: 1 1 0;
-    min-width: 0;
-    height: 38px;
-    padding: 0 10px;
-    border: 1px solid transparent;
-    border-radius: 10px;
-    background: transparent;
-    color: var(--primary-text-color, #1f2937);
-    font: inherit;
-    font-size: 13px;
-    font-weight: 600;
-    line-height: 1.2;
-    cursor: pointer;
-    transition: background-color 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
-  }
-
-  .btn ha-icon {
-    --mdc-icon-size: 17px;
-    flex: 0 0 auto;
-  }
-
-  .btn span.label-text {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-
-  .btn:disabled {
-    cursor: default;
-    opacity: 0.55;
-  }
-
-  .btn-secondary {
-    border-color: var(--divider-color, #d1d5db);
-  }
-
-  .btn-secondary:not(:disabled):hover {
-    background: color-mix(in srgb, var(--primary-text-color, #1f2937) 6%, transparent);
-  }
-
-  .btn-primary {
-    background: var(--primary-color, #03a9f4);
-    color: var(--text-primary-color, #fff);
-  }
-
-  .btn-primary:not(:disabled):hover {
-    filter: brightness(0.95);
-  }
-
-  .btn-danger {
-    background: var(--error-color, #db4437);
-    color: #fff;
-  }
-
-  .btn-danger:not(:disabled):hover {
-    filter: brightness(0.95);
-  }
-
-  .btn-ghost {
-    flex: 0 0 auto;
-    padding: 0 12px;
-    color: var(--secondary-text-color, #6b7280);
-  }
-
-  .btn-ghost:not(:disabled):hover {
-    background: color-mix(in srgb, var(--primary-text-color, #1f2937) 6%, transparent);
-  }
-
   .spinner {
     display: none;
-    width: 14px;
-    height: 14px;
+    width: 12px;
+    height: 12px;
     flex: 0 0 auto;
     box-sizing: border-box;
     border: 2px solid currentColor;
@@ -554,11 +523,11 @@ const CARD_STYLES = `
     animation: rx-spin 0.8s linear infinite;
   }
 
-  .btn.is-busy .spinner {
+  .icon-btn.is-busy .spinner {
     display: inline-block;
   }
 
-  .btn.is-busy ha-icon {
+  .icon-btn.is-busy ha-icon {
     display: none;
   }
 
@@ -568,7 +537,6 @@ const CARD_STYLES = `
     }
   }
 
-  .btn:focus-visible,
   .power-select:focus-visible,
   input:focus-visible,
   summary:focus-visible {
@@ -720,11 +688,6 @@ const CARD_STYLES = `
     .battery-number {
       font-size: 30px;
     }
-
-    .btn {
-      padding: 0 7px;
-      font-size: 12px;
-    }
   }
 
   @container (max-width: 255px) {
@@ -745,11 +708,50 @@ const CARD_STYLES = `
     }
   }
 
+  @container (max-width: 160px) {
+    .content {
+      padding: 0;
+      gap: 0;
+    }
+
+    .header,
+    .main .info,
+    .polling,
+    .message,
+    .placeholder-text {
+      display: none !important;
+    }
+
+    .main {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0;
+    }
+
+    .photo {
+      min-height: 0;
+      aspect-ratio: 1 / 1;
+      border-radius: 0;
+    }
+
+    .placeholder {
+      padding: 0;
+      gap: 0;
+    }
+
+    .placeholder-image {
+      width: 100%;
+      height: auto;
+      aspect-ratio: 1 / 1;
+      border-radius: 0;
+      object-fit: cover;
+    }
+  }
+
   @media (prefers-reduced-motion: reduce) {
     .device-image,
     .progress-fill,
     .mini-fill,
-    .btn,
+    .icon-btn,
     .polling .chevron {
       transition: none;
     }
@@ -765,7 +767,13 @@ const CARD_TEMPLATE = `
   <ha-card>
     <div class="content">
       <div class="header" id="header">
-        <div class="title" id="title"></div>
+        <div class="title-row">
+          <div class="title" id="title"></div>
+          <button class="icon-btn" id="refresh-btn" type="button">
+            <span class="spinner"></span>
+            <ha-icon icon="mdi:refresh"></ha-icon>
+          </button>
+        </div>
         <div class="status-pill" id="status-pill" hidden>
           <span class="status-dot"></span>
           <span class="status-text" id="status-text"></span>
@@ -802,8 +810,11 @@ const CARD_TEMPLATE = `
             <div class="stats">
               <div class="stat" id="filter-stat">
                 <div class="stat-top">
-                  <ha-icon icon="mdi:air-filter"></ha-icon>
                   <span id="filter-label"></span>
+                  <button class="icon-btn" id="reset-btn" type="button">
+                    <span class="spinner"></span>
+                    <ha-icon icon="mdi:refresh"></ha-icon>
+                  </button>
                 </div>
                 <div class="stat-value" id="filter-value">—</div>
                 <div class="mini-progress">
@@ -827,22 +838,6 @@ const CARD_TEMPLATE = `
               </div>
             </div>
           </div>
-        </div>
-
-        <div class="actions" id="actions">
-          <button class="btn btn-secondary" id="reset-btn" type="button">
-            <span class="spinner"></span>
-            <ha-icon icon="mdi:filter-remove"></ha-icon>
-            <span class="label-text" id="reset-label"></span>
-          </button>
-          <button class="btn btn-ghost" id="cancel-btn" type="button" hidden>
-            <span class="label-text" id="cancel-label"></span>
-          </button>
-          <button class="btn btn-primary" id="refresh-btn" type="button">
-            <span class="spinner"></span>
-            <ha-icon icon="mdi:refresh"></ha-icon>
-            <span class="label-text" id="refresh-label"></span>
-          </button>
         </div>
 
         <details class="polling" id="polling-details">
@@ -998,13 +993,8 @@ class RoidmiX20LiteCard extends HTMLElement {
       powerRow: byId("power-row"),
       powerLabel: byId("power-label"),
       powerSelect: byId("power-select"),
-      actions: byId("actions"),
       resetBtn: byId("reset-btn"),
-      resetLabel: byId("reset-label"),
-      cancelBtn: byId("cancel-btn"),
-      cancelLabel: byId("cancel-label"),
       refreshBtn: byId("refresh-btn"),
-      refreshLabel: byId("refresh-label"),
       pollingDetails: byId("polling-details"),
       pollingLabel: byId("polling-label"),
       message: byId("message"),
@@ -1039,13 +1029,10 @@ class RoidmiX20LiteCard extends HTMLElement {
     this._title = "";
     this._busy = new Set();
     this._error = null;
-    this._confirmReset = false;
-    this._confirmTimer = null;
     this._powerOptionsSignature = "";
     this._imageFailed = false;
 
     this._el.resetBtn.addEventListener("click", () => this._onResetClick());
-    this._el.cancelBtn.addEventListener("click", () => this._cancelReset());
     this._el.refreshBtn.addEventListener("click", () => this._refresh());
     this._el.powerSelect.addEventListener("change", (event) => {
       this._onPowerChange(event.target.value);
@@ -1129,7 +1116,6 @@ class RoidmiX20LiteCard extends HTMLElement {
     };
     if (this._config.entity !== previousEntity) {
       this._error = null;
-      this._clearConfirm(false);
       this._entityMap = {};
       this._deviceId = null;
       this._title = "";
@@ -1156,10 +1142,6 @@ class RoidmiX20LiteCard extends HTMLElement {
     if (this._config && this._hass) {
       this._update();
     }
-  }
-
-  disconnectedCallback() {
-    this._clearConfirmTimer();
   }
 
   getCardSize() {
@@ -1258,12 +1240,12 @@ class RoidmiX20LiteCard extends HTMLElement {
     el.filterLabel.textContent = t.filter;
     el.batteryLabel.textContent = t.battery;
     el.powerLabel.textContent = t.power;
-    el.resetLabel.textContent = this._confirmReset ? t.confirm_reset : t.reset_filter;
-    el.cancelLabel.textContent = t.cancel;
-    el.refreshLabel.textContent = this._busy.has("refresh")
-      ? t.refreshing
-      : t.refresh_now;
     el.pollingLabel.textContent = t.polling;
+    el.resetBtn.title = t.reset_filter;
+    el.resetBtn.setAttribute("aria-label", t.reset_filter);
+    const refreshText = this._busy.has("refresh") ? t.refreshing : t.refresh_now;
+    el.refreshBtn.title = refreshText;
+    el.refreshBtn.setAttribute("aria-label", refreshText);
 
     const intervalLabels = {
       interval_not_charging: t.interval_not_charging,
@@ -1457,18 +1439,11 @@ class RoidmiX20LiteCard extends HTMLElement {
     }
 
     el.resetBtn.hidden = !resetEntity;
-    el.cancelBtn.hidden = !this._confirmReset || !resetEntity;
-    el.refreshBtn.hidden = !refreshEntity || this._confirmReset;
-
+    el.refreshBtn.hidden = !refreshEntity;
     el.resetBtn.disabled = !resetEntity || offline || isBusy;
-    el.cancelBtn.disabled = !resetEntity || isBusy;
     el.refreshBtn.disabled = !refreshEntity || isBusy;
-    el.resetBtn.className = this._confirmReset
-      ? "btn btn-danger"
-      : "btn btn-secondary";
     el.resetBtn.classList.toggle("is-busy", this._busy.has("reset"));
     el.refreshBtn.classList.toggle("is-busy", this._busy.has("refresh"));
-    el.actions.hidden = !resetEntity && !refreshEntity;
 
     let hasIntervalEntities = false;
     for (const key of INTERVAL_KEYS) {
@@ -1529,41 +1504,15 @@ class RoidmiX20LiteCard extends HTMLElement {
   }
 
   async _onResetClick() {
-    if (!this._confirmReset) {
-      this._confirmReset = true;
-      this._clearConfirmTimer();
-      this._confirmTimer = window.setTimeout(() => {
-        this._cancelReset();
-      }, 8000);
-      this._update();
-      return;
-    }
-    this._clearConfirm(false);
     const entityId = this._entityMap.reset;
     if (!entityId) {
       return;
     }
+    const t = this._strings();
+    if (!window.confirm(t.confirm_reset_message)) {
+      return;
+    }
     await this._callService("reset", "button", "press", { entity_id: entityId });
-  }
-
-  _cancelReset() {
-    this._clearConfirm(true);
-    this._update();
-  }
-
-  _clearConfirmTimer() {
-    if (this._confirmTimer !== null) {
-      window.clearTimeout(this._confirmTimer);
-      this._confirmTimer = null;
-    }
-  }
-
-  _clearConfirm(update = true) {
-    this._clearConfirmTimer();
-    this._confirmReset = false;
-    if (update) {
-      this._update();
-    }
   }
 
   async _refresh() {
@@ -1677,7 +1626,7 @@ window.customCards = window.customCards || [];
 if (!window.customCards.some((card) => card.type === CARD_TYPE)) {
   window.customCards.push({
     type: CARD_TYPE,
-    name: "Roidmi X20 Lite",
+    name: "Roidmi Vacuum",
     description:
       "Vacuum card with device photo, battery, filter, error status and quick controls.",
     preview: true,

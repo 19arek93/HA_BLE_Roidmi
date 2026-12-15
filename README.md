@@ -25,7 +25,7 @@ app, a Xiaomi account, or cloud access.
 - Exposes everything as standard HA entities and bundles a ready-to-use
   Lovelace card with the vacuum photo, key readings and quick controls.
   The card is registered automatically and appears in the dashboard card
-  picker as **Roidmi X20 Lite** after Home Assistant restarts.
+  picker as **Roidmi Vacuum** after Home Assistant restarts.
 
 ## Requirements
 
@@ -162,17 +162,20 @@ with raw code attributes, while the binary sensor has the Home Assistant
 ## Home Assistant card
 
 The integration bundles a Lovelace card that appears in the dashboard card
-picker as **Roidmi X20 Lite** after Home Assistant restarts.
+picker as **Roidmi Vacuum** after Home Assistant restarts.
 
 1. Edit the dashboard and choose **Add card**.
-2. Search for **Roidmi X20 Lite** and select the card.
+2. Search for **Roidmi Vacuum** and select the card; its thumbnail shows the
+   bundled vacuum photo.
 3. Pick any entity of the vacuum (the Battery sensor is listed first); the
    card finds the remaining entities automatically.
 4. Save the dashboard.
 
 The card shows the bundled vacuum photo, battery level, estimated voltage
 (when available), working/charging state, filter life, active error, default
-low-speed power selector, confirmed filter reset and **Refresh now**. Polling
+low-speed power selector, confirmed filter reset and **Refresh now**. The small
+filter reset icon sits in the Filter tile next to the **FILTR** label, and the
+**Refresh now** icon sits next to the vacuum name in the header. Polling
 intervals are available in the collapsible section at the bottom and can be
 hidden with `show_polling: false`. `show_image: false` hides the photo. The
 interface follows the Home Assistant language (English/Polish).
@@ -232,6 +235,8 @@ Release so HACS can detect updates.
 - `0.7.0` — bundled Lovelace card with photo, readings, quick controls,
   collapsible polling settings and an entity-picker editor.
 - `0.7.1` — readable power dropdown options in dark and light themes.
+- `0.8.0` — card renamed to Roidmi Vacuum with photo thumbnails; filter reset
+  and Refresh now moved to small icon buttons in the card body and header.
 
 ## Diagnostic tools
 

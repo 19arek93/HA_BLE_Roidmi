@@ -14,7 +14,7 @@ body:
     attributes:
       label: Integration version
       description: Version shown in HACS or in manifest.json
-      placeholder: "0.7.0"
+      placeholder: "0.8.0"
     validations:
       required: true
 

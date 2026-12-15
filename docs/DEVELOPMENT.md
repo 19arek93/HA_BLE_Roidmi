@@ -209,17 +209,21 @@ update both copies and add a test.
 - `frontend/roidmi-x20lite-card.js` is a vanilla ES module with no build step.
   It defines the card (`roidmi-x20lite-card`), the graphical editor
   (`roidmi-x20lite-card-editor`) and registers the card in
-  `window.customCards`. The photo and script are served by Home Assistant; the
-  card makes no external network requests.
+  `window.customCards` as **Roidmi Vacuum** with `preview: true`, so the card
+  picker renders a live preview; at compact thumbnail widths the card shows
+  only the bundled vacuum photo. The photo and script are served by Home
+  Assistant; the card makes no external network requests.
 - Entity lookup uses the Home Assistant entity registry: the editor lets the
   user pick any entity of the vacuum, the card resolves its `device_id`, and
   maps related entities by `platform`, `translation_key` and entity domain. It
   therefore survives renamed entity IDs. If the registry is unavailable, it
   falls back to the standard entity-ID suffixes.
 - The card only calls existing services (`select.select_option`,
-  `button.press`, `number.set_value`). Filter reset uses an inline
-  confirmation step, actions show a busy state and inline error message, and
-  the **Refresh now** button remains usable while the vacuum is unavailable.
+  `button.press`, `number.set_value`). The filter reset icon sits inline with
+  the Filter label in its tile and asks for confirmation before resetting; the
+  refresh icon sits next to the device name in the header. Actions show a busy
+  state and inline error message, and **Refresh now** remains usable while the
+  vacuum is unavailable.
 - UI labels are localized in the card script from `hass.language` (English and
   Polish). `CARD_VERSION` must match `manifest.json`; update it together with
   the manifest version on every release. `show_image` and `show_polling` can be
@@ -255,7 +259,7 @@ If discovery does not find the vacuum:
   discovered connectable Bluetooth devices; known compatible Roidmi devices
   are at the top and marked `✅`.
 - After restarting Home Assistant, add the bundled card from the dashboard:
-  **Add card → Roidmi X20 Lite → pick any vacuum entity**. If the card is not
+  **Add card → Roidmi Vacuum → pick any vacuum entity**. If the card is not
   listed, confirm `async_setup` ran (the `frontend` dependency is installed and
   no error appears in the log) and hard-refresh the browser once.
 - Enable debug logging:

@@ -40,6 +40,8 @@ class FrontendCardTests(unittest.TestCase):
         self.assertIn("CARD_FILENAME = \"roidmi-x20lite-card.js\"", setup_source)
         self.assertIn("customElements.define(CARD_TYPE", card_source)
         self.assertIn("custom:${CARD_TYPE}", card_source)
+        self.assertIn('name: "Roidmi Vacuum"', card_source)
+        self.assertIn("preview: true", card_source)
 
 
 if __name__ == "__main__":

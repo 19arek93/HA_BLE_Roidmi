@@ -7,6 +7,19 @@ and this project follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.8.0] - 2026-12-15
+
+### Changed
+
+- The bundled card is now listed in the Home Assistant card picker as
+  **Roidmi Vacuum** (instead of Roidmi X20 Lite) and shows the bundled vacuum
+  photo in compact preview thumbnails, including the card picker preview.
+- **Reset filter** is now a small icon button placed in the header row of the
+  Filter tile, inline with the **FILTR** label, with a confirmation prompt
+  before resetting.
+- **Refresh now** is now a small icon button next to the vacuum name in the
+  card header. The bottom action row was removed so the card stays compact.
+
 ## [0.7.1] - 2026-12-15
 
 ### Fixed
@@ -165,7 +178,8 @@ and this project follows [Semantic Versioning](https://semver.org/).
 - Lovelace dashboard example and Polish/English UI translations.
 - HACS metadata, MIT license and protocol unit tests.
 
-[Unreleased]: https://github.com/19arek93/HA_BLE_Roidmi/compare/v0.7.1...HEAD
+[Unreleased]: https://github.com/19arek93/HA_BLE_Roidmi/compare/v0.8.0...HEAD
+[0.8.0]: https://github.com/19arek93/HA_BLE_Roidmi/compare/v0.7.1...v0.8.0
 [0.7.1]: https://github.com/19arek93/HA_BLE_Roidmi/compare/v0.7.0...v0.7.1
 [0.7.0]: https://github.com/19arek93/HA_BLE_Roidmi/compare/v0.6.1...v0.7.0
 [0.6.1]: https://github.com/19arek93/HA_BLE_Roidmi/compare/v0.6.0...v0.6.1

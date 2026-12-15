@@ -136,11 +136,13 @@ firmware. Put the vacuum next to the development host and close any vendor app.
 10. **Log check**: confirm no `BleakClient.connect() called without
     bleak-retry-connector` warning appears in the Home Assistant log.
 11. **Bundled card**: after restarting Home Assistant, open a dashboard and use
-    **Add card → Roidmi X20 Lite**. Pick the Battery sensor and save the card.
-    Confirm the photo, battery/voltage, state, filter and error are shown, the
-    power selector works, **Reset filter** asks for confirmation, **Refresh now**
-    shows a busy state and works while the vacuum is unavailable, the polling
-    section expands and edits the four intervals, and the card fits a narrow
+    **Add card → Roidmi Vacuum**. Confirm the picker name and that its thumbnail
+    shows the vacuum photo. Pick the Battery sensor and save the card. Confirm
+    the photo, battery/voltage, state, filter and error are shown, the small
+    filter-reset icon is inline with **FILTR**, **Refresh now** is next to the
+    vacuum name and both show a busy state; **Reset filter** asks for
+    confirmation; **Refresh now** works while the vacuum is unavailable; the
+    polling section expands and edits the four intervals; the card fits a narrow
     column and dark theme. Check both Polish and English UI languages.
 
 ## Reporting results

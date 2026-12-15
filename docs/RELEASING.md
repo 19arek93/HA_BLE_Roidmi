@@ -9,9 +9,9 @@ The integration follows [Semantic Versioning](https://semver.org/):
 
 | Change | Bump | Example |
 |---|---|---|
-| bug fix, documentation, translation, typo | patch | `0.7.0` -> `0.7.1` |
-| new feature, new entity, new command, new card | minor | `0.7.0` -> `0.8.0` |
-| breaking change or major redesign | major | `0.7.0` -> `1.0.0` |
+| bug fix, documentation, translation, typo | patch | `0.8.0` -> `0.8.1` |
+| new feature, new entity, new command, new card UI | minor | `0.8.0` -> `0.9.0` |
+| breaking change or major redesign | major | `0.8.0` -> `1.0.0` |
 
 A new project starts at `0.1.0`. Every release needs a 2–5 line summary that
 describes what changed and why. The summary is used in three places:
@@ -57,8 +57,8 @@ Checklist:
 
 ```powershell
 git add .
-git commit -m "v0.7.1: short description of the change"
-git tag -a v0.7.1 -m "v0.7.1: short description of the change"
+git commit -m "v0.8.1: short description of the change"
+git tag -a v0.8.1 -m "v0.8.1: short description of the change"
 git push origin main --follow-tags
 ```
 
@@ -70,10 +70,10 @@ git push origin main --follow-tags
 With the GitHub CLI:
 
 ```powershell
-gh release create v0.7.1 --title "v0.7.1" --notes @release-notes.md
+gh release create v0.8.1 --title "v0.8.1" --notes @release-notes.md
 ```
 
-Or in the GitHub UI: **Releases → Draft a new release → choose tag `v0.7.1` →
+Or in the GitHub UI: **Releases → Draft a new release → choose tag `v0.8.1` →
 paste the release notes → Publish release**.
 
 ### Release notes template
@@ -102,6 +102,9 @@ Examples from the existing history:
   controls, collapsible polling settings, entity-picker editor, PL/EN labels
   and automatic entity lookup by device.
 - **v0.7.1** — readable power dropdown options in dark and light themes.
+- **v0.8.0** — card renamed to Roidmi Vacuum with photo thumbnails; filter
+  reset and Refresh now moved to small icon buttons inline with FILTR and the
+  device name.
 
 ## HACS distribution
 

@@ -7,6 +7,16 @@ and this project follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.0.3] - 2026-12-15
+
+### Fixed
+
+- Clicking the Roidmi Vacuum card now opens Home Assistant's standard
+  more-info dialog for the vacuum (history graph and link to the device
+  information), matching the default behavior of built-in Home Assistant
+  cards. Clicks on buttons, dropdowns, polling fields and the details section
+  remain handled by those controls and do not open the dialog.
+
 ## [1.0.2] - 2026-12-15
 
 ### Changed
@@ -219,7 +229,8 @@ and this project follows [Semantic Versioning](https://semver.org/).
 - Lovelace dashboard example and Polish/English UI translations.
 - HACS metadata, MIT license and protocol unit tests.
 
-[Unreleased]: https://github.com/19arek93/ha-roidmi-cordless-vacuum/compare/v1.0.2...HEAD
+[Unreleased]: https://github.com/19arek93/ha-roidmi-cordless-vacuum/compare/v1.0.3...HEAD
+[1.0.3]: https://github.com/19arek93/ha-roidmi-cordless-vacuum/compare/v1.0.2...v1.0.3
 [1.0.2]: https://github.com/19arek93/ha-roidmi-cordless-vacuum/compare/v1.0.1...v1.0.2
 [1.0.1]: https://github.com/19arek93/ha-roidmi-cordless-vacuum/compare/v1.0.0...v1.0.1
 [1.0.0]: https://github.com/19arek93/ha-roidmi-cordless-vacuum/compare/v0.8.0...v1.0.0

@@ -151,8 +151,11 @@ vendor app.
     is next to the vacuum name and both show a busy state; **Reset filter**
     asks for confirmation; **Refresh now** works while the vacuum is
     unavailable; the polling section expands and edits the four intervals; the
-    card fits a narrow column and dark theme. Check both Polish and English UI
-    languages.
+    card fits a narrow column and dark theme. Click the card background, photo
+    or readings and confirm Home Assistant opens the standard more-info dialog
+    with the battery history graph and a link to the device information; confirm
+    clicks on buttons, the power dropdown and polling controls do not open it.
+    Check both Polish and English UI languages.
 12. **Card image**: upload a test photo to `config/www/`, set
     `/local/<file>` in the card editor or `image:` in YAML, and confirm the
     card uses it; clear the field and confirm it returns to the bundled photo.

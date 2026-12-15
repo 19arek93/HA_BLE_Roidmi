@@ -254,6 +254,12 @@ parsing, update both copies and add a test.
   the refresh icon sits next to the device name in the header. Actions show a
   busy state and inline error message, and **Refresh now** remains usable while
   the vacuum is unavailable.
+- Clicking the card outside an interactive control dispatches the standard
+  `hass-more-info` event with the primary vacuum entity (battery first, then
+  state/filter/error or the configured entity), so Home Assistant opens its
+  normal entity dialog with history and a device link. The click handler
+  ignores events originating from buttons, selects, inputs, labels, details
+  and summary elements, and does not fire while text is selected.
 - UI labels are localized in the card script from `hass.language` (English and
   Polish). `CARD_VERSION` must match `manifest.json`; update it together with
   the manifest version on every release.

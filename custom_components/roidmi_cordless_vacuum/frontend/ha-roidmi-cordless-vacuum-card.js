@@ -1,5 +1,5 @@
 const DOMAIN = "roidmi_cordless_vacuum";
-const CARD_VERSION = "1.0.2";
+const CARD_VERSION = "1.0.3";
 const CARD_TYPE = "ha-roidmi-cordless-vacuum-card";
 const EDITOR_TYPE = "ha-roidmi-cordless-vacuum-card-editor";
 const IMAGE_URL = new URL("./vacuum.webp", import.meta.url).href;
@@ -153,6 +153,10 @@ const CARD_STYLES = `
     container-type: inline-size;
     overflow: hidden;
     color: var(--primary-text-color, #1f2937);
+  }
+
+  ha-card.clickable {
+    cursor: pointer;
   }
 
   .content {
@@ -772,7 +776,7 @@ const CARD_STYLES = `
 
 const CARD_TEMPLATE = `
   <style>${CARD_STYLES}</style>
-  <ha-card>
+  <ha-card id="ha-card">
     <div class="content">
       <div class="header" id="header">
         <div class="title-row">
@@ -977,6 +981,7 @@ class RoidmiCordlessVacuumCard extends HTMLElement {
     const byId = (id) => root.getElementById(id);
 
     this._el = {
+      haCard: byId("ha-card"),
       header: byId("header"),
       title: byId("title"),
       statusPill: byId("status-pill"),
@@ -1045,6 +1050,7 @@ class RoidmiCordlessVacuumCard extends HTMLElement {
     this._imageFailed = false;
     this._imageSrc = null;
 
+    this._el.haCard.addEventListener("click", (event) => this._handleCardClick(event));
     this._el.resetBtn.addEventListener("click", () => this._onResetClick());
     this._el.refreshBtn.addEventListener("click", () => this._refresh());
     this._el.powerSelect.addEventListener("change", (event) => {
@@ -1234,6 +1240,44 @@ class RoidmiCordlessVacuumCard extends HTMLElement {
     return entityId ? this._hass?.states?.[entityId] : undefined;
   }
 
+  _primaryEntityId() {
+    const map = this._entityMap || {};
+    return map.battery || map.state || map.filter || map.error || this._config?.entity || null;
+  }
+
+  _handleCardClick(event) {
+    if (!this._primaryEntityId()) {
+      return;
+    }
+    const interactive = event.composedPath().some((node) => {
+      const tag = node?.tagName?.toLowerCase?.();
+      return [
+        "button",
+        "select",
+        "input",
+        "textarea",
+        "details",
+        "summary",
+        "a",
+        "label",
+      ].includes(tag);
+    });
+    if (interactive) {
+      return;
+    }
+    const selection = window.getSelection?.();
+    if (selection && selection.toString().trim() !== "") {
+      return;
+    }
+    this.dispatchEvent(
+      new CustomEvent("hass-more-info", {
+        detail: { entityId: this._primaryEntityId() },
+        bubbles: true,
+        composed: true,
+      }),
+    );
+  }
+
   _hasAnyEntity() {
     return Object.values(this._entityMap).some((entityId) => {
       return Boolean(entityId && this._hass?.states?.[entityId]);
@@ -1300,12 +1344,15 @@ class RoidmiCordlessVacuumCard extends HTMLElement {
     el.deviceContent.hidden = missing;
     el.statusPill.hidden = missing;
     if (missing) {
+      el.haCard.classList.remove("clickable");
       el.placeholderText.textContent = hasConfigEntity ? t.no_device : t.configure;
       el.placeholderImage.hidden = Boolean(this._imageFailed);
       el.message.hidden = !this._error;
       el.message.textContent = this._error || "";
       return;
     }
+
+    el.haCard.classList.toggle("clickable", Boolean(this._primaryEntityId()));
 
     const isBusy = this._busy.size > 0;
     const stateEntity = this._state("state");

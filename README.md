@@ -243,7 +243,9 @@ The card shows the vacuum photo, battery level, estimated voltage (when
 available), working/charging state, filter life, active error, default
 low-speed power selector, confirmed filter reset and **Refresh now**. The small
 filter reset icon sits in the Filter tile next to the **FILTR** label, and the
-**Refresh now** icon sits next to the vacuum name in the header. Polling
+**Refresh now** icon sits next to the vacuum name in the header. Clicking the
+card outside a control opens Home Assistant's standard more-info dialog with
+the battery history graph and a link to the device information. Polling
 intervals are available in the collapsible section at the bottom and can be
 hidden with `show_polling: false`. `show_image: false` hides the photo. The
 interface follows the Home Assistant language (English/Polish).
@@ -334,6 +336,8 @@ Release so HACS can detect updates.
   instead of the missing-icon placeholder.
 - `1.0.2` — expanded and moved project credits with source links before the
   Compatibility section.
+- `1.0.3` — clicking the card opens the standard Home Assistant more-info
+  dialog with history and device information.
 
 ## Diagnostic tools
 

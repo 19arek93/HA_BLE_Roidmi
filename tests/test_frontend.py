@@ -58,6 +58,8 @@ class FrontendCardTests(unittest.TestCase):
         self.assertIn("preview: true", card_source)
         self.assertIn("editor_image_label", card_source)
         self.assertIn("config.image", card_source)
+        self.assertIn('"hass-more-info"', card_source)
+        self.assertIn("_handleCardClick", card_source)
 
 
 if __name__ == "__main__":

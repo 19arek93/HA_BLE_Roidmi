@@ -115,6 +115,9 @@ Examples from the existing history:
   integration tile.
 - **v1.0.2** — project credits and source links moved before Compatibility in
   the README.
+- **v1.0.3** — default Home Assistant card click behavior: opens the standard
+  more-info dialog with history and device information while keeping controls
+  interactive.
 
 ## HACS distribution
 

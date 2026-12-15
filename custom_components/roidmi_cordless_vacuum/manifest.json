@@ -1,7 +1,7 @@
 {
   "domain": "roidmi_cordless_vacuum",
   "name": "Roidmi Cordless Vacuum",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "bluetooth": [
     {
       "connectable": true,

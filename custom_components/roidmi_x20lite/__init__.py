@@ -2,12 +2,23 @@
 
 from __future__ import annotations
 
+from pathlib import Path
+
+from homeassistant.components.frontend import add_extra_js_url
+from homeassistant.components.http import StaticPathConfig
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import Platform
 from homeassistant.core import HomeAssistant
+from homeassistant.helpers.typing import ConfigType
+from homeassistant.loader import async_get_integration
 
-from .const import CONF_ADDRESS
+from .const import CONF_ADDRESS, DOMAIN
 from .coordinator import RoidmiCoordinator
+
+FRONTEND_DIR = Path(__file__).parent / "frontend"
+FRONTEND_URL_PATH = "/roidmi_x20lite/frontend"
+CARD_FILENAME = "roidmi-x20lite-card.js"
+DATA_FRONTEND_REGISTERED = f"{DOMAIN}_frontend_registered"
 
 PLATFORMS: list[Platform] = [
     Platform.SENSOR,
@@ -16,6 +27,27 @@ PLATFORMS: list[Platform] = [
     Platform.SELECT,
     Platform.NUMBER,
 ]
+
+
+async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
+    """Register the bundled Lovelace card once per Home Assistant run."""
+    if hass.data.get(DATA_FRONTEND_REGISTERED):
+        return True
+
+    integration = await async_get_integration(hass, DOMAIN)
+    version = integration.version or "0"
+    await hass.http.async_register_static_paths(
+        [
+            StaticPathConfig(
+                FRONTEND_URL_PATH,
+                str(FRONTEND_DIR),
+                cache_headers=False,
+            )
+        ]
+    )
+    add_extra_js_url(hass, f"{FRONTEND_URL_PATH}/{CARD_FILENAME}?v={version}")
+    hass.data[DATA_FRONTEND_REGISTERED] = True
+    return True
 
 
 async def _async_update_options(hass: HomeAssistant, entry: ConfigEntry) -> None:

@@ -1,0 +1,8 @@
+# Bundled Roidmi X20 Lite card.
+# You can also add it from the dashboard card picker:
+# Add card -> Roidmi X20 Lite -> pick any entity of the vacuum.
+type: custom:roidmi-x20lite-card
+entity: sensor.roidmi_x20_lite_battery
+# title: Vacuum
+# show_image: true
+# show_polling: true

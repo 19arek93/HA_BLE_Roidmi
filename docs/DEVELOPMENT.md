@@ -19,9 +19,12 @@ custom_components/roidmi_x20lite/
   button.py            HEPA filter reset and Refresh now buttons
   select.py            default low-speed power selector
   number.py            polling-interval configuration entities
+  frontend/            bundled Lovelace card (vanilla ES module) and vacuum photo
   translations/        English and Polish UI strings
-examples/dashboard.yaml
-tests/test_protocol.py
+examples/custom-card.yaml  bundled card example
+examples/dashboard.yaml    built-in Lovelace cards example
+tests/test_protocol.py     parser unit tests
+tests/test_frontend.py     frontend asset/version consistency tests
 tools/                 BLE investigation and maintenance scripts
 docs/                  protocol, development, testing, release docs
 ```
@@ -34,6 +37,7 @@ docs/                  protocol, development, testing, release docs
 - A working Bluetooth adapter or ESPHome Bluetooth proxy with active GATT
   support.
 - For local development: `bleak` and `ruff`.
+- Node.js 20+ (optional) to check the frontend card syntax with `node --check`.
 
 Set up a virtual environment from the repository root:
 
@@ -54,13 +58,17 @@ python3 -m venv .venv
 ```powershell
 .\.venv\Scripts\python.exe -m unittest discover -s tests -v
 .\.venv\Scripts\ruff.exe check .
+node --check custom_components/roidmi_x20lite/frontend/roidmi-x20lite-card.js
 ```
 
 On Linux/macOS use `.venv/bin/python` and `.venv/bin/ruff`.
 
 The tests are pure Python and do not require Home Assistant or a Bluetooth
 adapter. They validate the frame checksum, state/counter parsing, filter reset
-frames, raw counter semantics, battery curve endpoints, and command constants.
+frames, raw counter semantics, battery curve endpoints and command constants.
+`tests/test_frontend.py` additionally checks that the bundled card assets exist,
+that `CARD_VERSION` in the card script matches `manifest.json`, and that the
+frontend module is registered during integration setup.
 
 ## BLE investigation tools
 
@@ -191,6 +199,35 @@ update both copies and add a test.
   the setup probe; raw diagnostic sensors remain disabled by default and can be
   enabled manually in Home Assistant.
 
+### Bundled Lovelace card
+
+- `__init__.async_setup` registers the static directory `/roidmi_x20lite/frontend`
+  and adds `frontend/roidmi-x20lite-card.js?v=<manifest version>` via
+  `add_extra_js_url`. Registration happens once per Home Assistant run, so
+  multiple config entries and reloads do not duplicate the resource. `frontend`
+  is listed as a manifest dependency to guarantee it is loaded first.
+- `frontend/roidmi-x20lite-card.js` is a vanilla ES module with no build step.
+  It defines the card (`roidmi-x20lite-card`), the graphical editor
+  (`roidmi-x20lite-card-editor`) and registers the card in
+  `window.customCards`. The photo and script are served by Home Assistant; the
+  card makes no external network requests.
+- Entity lookup uses the Home Assistant entity registry: the editor lets the
+  user pick any entity of the vacuum, the card resolves its `device_id`, and
+  maps related entities by `platform`, `translation_key` and entity domain. It
+  therefore survives renamed entity IDs. If the registry is unavailable, it
+  falls back to the standard entity-ID suffixes.
+- The card only calls existing services (`select.select_option`,
+  `button.press`, `number.set_value`). Filter reset uses an inline
+  confirmation step, actions show a busy state and inline error message, and
+  the **Refresh now** button remains usable while the vacuum is unavailable.
+- UI labels are localized in the card script from `hass.language` (English and
+  Polish). `CARD_VERSION` must match `manifest.json`; update it together with
+  the manifest version on every release. `show_image` and `show_polling` can be
+  set to `false` in YAML.
+- Check the script syntax with
+  `node --check custom_components/roidmi_x20lite/frontend/roidmi-x20lite-card.js`
+  and run `tests/test_frontend.py` after changing the card.
+
 ### Adding or changing an entity
 
 1. Add the field/property to `protocol.py` and a test frame to
@@ -198,7 +235,10 @@ update both copies and add a test.
 2. Add a sensor/binary sensor/select/number/button description.
 3. Add the translation key to `translations/en.json` and `translations/pl.json`.
 4. Update `README.md`, `CHANGELOG.md` and the dashboard example if user-facing.
-5. Run Ruff and the unit tests.
+5. If the entity should appear in the bundled card, add its
+   `domain:translation_key` mapping and UI text to
+   `frontend/roidmi-x20lite-card.js` (English and Polish).
+6. Run Ruff, the unit tests and the frontend syntax check.
 
 ## Testing on Home Assistant
 
@@ -214,6 +254,10 @@ If discovery does not find the vacuum:
 - In **Add integration → Roidmi X20 Lite**, the manual flow lists all
   discovered connectable Bluetooth devices; known compatible Roidmi devices
   are at the top and marked `✅`.
+- After restarting Home Assistant, add the bundled card from the dashboard:
+  **Add card → Roidmi X20 Lite → pick any vacuum entity**. If the card is not
+  listed, confirm `async_setup` ran (the `frontend` dependency is installed and
+  no error appears in the log) and hard-refresh the browser once.
 - Enable debug logging:
 
 ```yaml

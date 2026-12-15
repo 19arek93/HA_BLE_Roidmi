@@ -1,4 +1,6 @@
-# Example Lovelace card for the Roidmi X20 Lite integration.
+# Built-in-card dashboard example for the Roidmi X20 Lite integration.
+# The integration also ships a custom card; add it from the card picker:
+# Add card -> Roidmi X20 Lite (see examples/custom-card.yaml).
 # Entity IDs may differ depending on the device name in Home Assistant.
 type: vertical-stack
 cards:

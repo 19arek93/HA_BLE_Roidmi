@@ -9,9 +9,9 @@ The integration follows [Semantic Versioning](https://semver.org/):
 
 | Change | Bump | Example |
 |---|---|---|
-| bug fix, documentation, translation, typo | patch | `0.6.0` -> `0.6.1` |
-| new feature, new entity, new command | minor | `0.6.0` -> `0.7.0` |
-| breaking change or major redesign | major | `0.6.0` -> `1.0.0` |
+| bug fix, documentation, translation, typo | patch | `0.7.0` -> `0.7.1` |
+| new feature, new entity, new command, new card | minor | `0.7.0` -> `0.8.0` |
+| breaking change or major redesign | major | `0.7.0` -> `1.0.0` |
 
 A new project starts at `0.1.0`. Every release needs a 2–5 line summary that
 describes what changed and why. The summary is used in three places:
@@ -30,12 +30,14 @@ Run from the repository root:
 ```powershell
 .\.venv\Scripts\python.exe -m unittest discover -s tests -v
 .\.venv\Scripts\ruff.exe check .
+node --check custom_components/roidmi_x20lite/frontend/roidmi-x20lite-card.js
 .\.venv\Scripts\python.exe tools/check_privacy.py
 ```
 
 Checklist:
 
-- [ ] Unit tests and Ruff pass.
+- [ ] Unit tests, Ruff and the frontend syntax check pass.
+- [ ] `CARD_VERSION` in `frontend/roidmi-x20lite-card.js` matches `manifest.json`.
 - [ ] The change was verified on real hardware, or the PR states that it was not.
 - [ ] `docs/PROTOCOL.md` and `docs/TESTING.md` are updated if behavior changed.
 - [ ] `manifest.json` version is bumped.
@@ -55,8 +57,8 @@ Checklist:
 
 ```powershell
 git add .
-git commit -m "v0.6.1: short description of the change"
-git tag -a v0.6.1 -m "v0.6.1: short description of the change"
+git commit -m "v0.7.1: short description of the change"
+git tag -a v0.7.1 -m "v0.7.1: short description of the change"
 git push origin main --follow-tags
 ```
 
@@ -68,10 +70,10 @@ git push origin main --follow-tags
 With the GitHub CLI:
 
 ```powershell
-gh release create v0.6.1 --title "v0.6.1" --notes @release-notes.md
+gh release create v0.7.1 --title "v0.7.1" --notes @release-notes.md
 ```
 
-Or in the GitHub UI: **Releases → Draft a new release → choose tag `v0.6.1` →
+Or in the GitHub UI: **Releases → Draft a new release → choose tag `v0.7.1` →
 paste the release notes → Publish release**.
 
 ### Release notes template
@@ -96,6 +98,9 @@ Examples from the existing history:
   compatibility probe, confirmed filter reset, retry-capable BLE connections.
 - **v0.6.0** — separate working interval, 1–360 minute limits, retryable
   Refresh now button, clearer timeout errors and highlighted known devices.
+- **v0.7.0** — bundled Lovelace card with vacuum photo, readings, quick
+  controls, collapsible polling settings, entity-picker editor, PL/EN labels
+  and automatic entity lookup by device.
 
 ## HACS distribution
 
@@ -103,7 +108,8 @@ Examples from the existing history:
 
 Users add `https://github.com/19arek93/HA_BLE_Roidmi` in HACS as a **Custom
 repository → Integration**. HACS downloads the latest GitHub Release and
-installs `custom_components/roidmi_x20lite`.
+installs `custom_components/roidmi_x20lite`, including the bundled Lovelace
+card; no separate frontend plugin installation is needed.
 
 ### HACS default repository (optional later)
 

@@ -26,6 +26,7 @@ py -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements-dev.txt
 .\.venv\Scripts\python.exe -m unittest discover -s tests -v
 .\.venv\Scripts\ruff.exe check .
+node --check custom_components/roidmi_x20lite/frontend/roidmi-x20lite-card.js
 .\.venv\Scripts\python.exe tools/check_privacy.py
 ```
 
@@ -39,15 +40,19 @@ git config core.hooksPath .githooks
 ## Pull requests
 
 1. Keep each pull request focused on one change.
-2. Add or update tests in `tests/test_protocol.py` for parser changes.
+2. Add or update tests in `tests/test_protocol.py` for parser changes and in
+   `tests/test_frontend.py` for bundled card/version changes.
 3. Verify changes on real hardware when possible and say what firmware was used.
 4. Update `docs/PROTOCOL.md`, `docs/TESTING.md`, `README.md` and `CHANGELOG.md`
    when behavior, entities or setup steps change.
-5. Update `translations/en.json` and `translations/pl.json` for new entities.
+5. Update `translations/en.json` and `translations/pl.json` for new entities,
+   and the English/Polish labels in `frontend/roidmi-x20lite-card.js` if the
+   card displays the new entity.
 6. Make sure no real MAC addresses, raw logs, APK files or vendor code are
    committed. Run `python tools/check_privacy.py --staged` if the pre-commit
    hook is not enabled.
-7. Run Ruff and the unit tests before pushing.
+7. Run Ruff, the unit tests and `node --check` on the frontend card before
+   pushing; keep `CARD_VERSION` in sync with `manifest.json`.
 8. Keep repository descriptions, topics, release notes, issues and pull
    requests free of tokens, credentials, personal data and device identifiers.
 
@@ -58,8 +63,9 @@ git config core.hooksPath .githooks
 - Follow the existing Home Assistant patterns: coordinator-based entities,
   `translation_key` for names, `EntityCategory.DIAGNOSTIC` for diagnostic data.
 - The integration has no third-party runtime requirements beyond what Home
-  Assistant's Bluetooth integration already provides (`bleak` and
-  `bleak-retry-connector`).
+  Assistant's Bluetooth and frontend integrations already provide (`bleak`,
+  `bleak-retry-connector` and the built-in Lovelace frontend). The bundled card
+  is plain JavaScript with no build step, external CDN or third-party library.
 - Keep the protocol parser independent of Home Assistant imports so it remains
   unit-testable without HA installed.
 - Do not copy code from the vendor application or plugin. Use vendor code only

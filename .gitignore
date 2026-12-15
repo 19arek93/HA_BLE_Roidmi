@@ -8,6 +8,7 @@ logs/
 logs2/
 logs_current/
 references/
+Pictures/
 secrets/
 .env
 .env.*

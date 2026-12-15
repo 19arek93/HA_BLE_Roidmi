@@ -23,6 +23,7 @@ address observed during development is not needed to reproduce the tests.
 ```powershell
 .\.venv\Scripts\python.exe -m unittest discover -s tests -v
 .\.venv\Scripts\ruff.exe check .
+node --check custom_components/roidmi_x20lite/frontend/roidmi-x20lite-card.js
 ```
 
 `tests/test_protocol.py` covers:
@@ -39,6 +40,15 @@ address observed during development is not needed to reproduce the tests.
 - battery curve endpoints;
 - low-speed power label -> raw value mapping.
 
+`tests/test_frontend.py` checks that the bundled card script and photo exist,
+that `CARD_VERSION` matches `manifest.json`, and that the frontend module and
+static path are registered in the integration setup. CI also runs
+`node --check` on the card script. The card layout and interactions were
+verified in Chromium against a mocked Home Assistant state (normal, error,
+offline, narrow and dark variants, reset confirmation, busy state and polling
+section); verification inside a live Home Assistant instance is still listed in
+the manual checklist below.
+
 ## Hardware verification matrix
 
 | Behavior | Status | Evidence / notes |
@@ -52,6 +62,7 @@ address observed during development is not needed to reproduce the tests.
 | HEPA filter reset (`A2 52`) | Verified | HEPA 44545 s -> 0 s; filter 0% -> 100%; errors `OK`; integration now polls FFD3 and resends once if unconfirmed |
 | Untested-device read-only compatibility probe | Implemented | Reads FFD1–FFD6 without writes and records supported characteristics; only the X20 Lite frames and direct BLE tools were tested, other models are untested |
 | BLE retry connector | Implemented | Connections use `bleak_retry_connector.establish_connection`; the `BleakClient.connect()` warning should disappear after updating |
+| Bundled Lovelace card | Implemented | Registered as `custom:roidmi-x20lite-card`; syntax checked in CI, layout and interactions checked against mocked Home Assistant data in Chromium; live Home Assistant verification is in the manual checklist |
 | Low-speed power 60–400 W (`A2 51`) | Verified readback | All 11 values in `docs/PROTOCOL.md` confirmed in valid FFD2 state frames; 4-byte and 5-byte commands both work |
 | Vacuum starts in the configured power | Not measured independently | FFD2 setting readback is verified; startup behavior was not bench-measured |
 | Idle BLE disconnect | Verified | dropped after ~2–4 s without activity |
@@ -124,6 +135,13 @@ firmware. Put the vacuum next to the development host and close any vendor app.
    to recover.
 10. **Log check**: confirm no `BleakClient.connect() called without
     bleak-retry-connector` warning appears in the Home Assistant log.
+11. **Bundled card**: after restarting Home Assistant, open a dashboard and use
+    **Add card → Roidmi X20 Lite**. Pick the Battery sensor and save the card.
+    Confirm the photo, battery/voltage, state, filter and error are shown, the
+    power selector works, **Reset filter** asks for confirmation, **Refresh now**
+    shows a busy state and works while the vacuum is unavailable, the polling
+    section expands and edits the four intervals, and the card fits a narrow
+    column and dark theme. Check both Polish and English UI languages.
 
 ## Reporting results
 

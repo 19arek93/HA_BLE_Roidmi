@@ -16,6 +16,7 @@
 
 - [ ] Unit tests pass (`python -m unittest discover -s tests -v`)
 - [ ] Ruff passes (`ruff check .`)
+- [ ] Frontend card syntax checked (`node --check custom_components/roidmi_x20lite/frontend/roidmi-x20lite-card.js`)
 - [ ] Verified on real hardware (firmware / MCU: ..........)
 - [ ] Not verified on hardware (explain why)
 
@@ -25,6 +26,7 @@
 - [ ] `CHANGELOG.md` updated
 - [ ] `docs/PROTOCOL.md` / `docs/TESTING.md` updated if behavior changed
 - [ ] `translations/en.json` and `translations/pl.json` updated
+- [ ] Bundled card labels/version updated if the frontend changed
 - [ ] No MAC addresses, logs, APKs or vendor code included
 - [ ] `python tools/check_privacy.py --staged` passes or the pre-commit hook is enabled
 

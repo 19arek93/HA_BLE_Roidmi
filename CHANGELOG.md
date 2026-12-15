@@ -7,6 +7,24 @@ and this project follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-12-15
+
+### Added
+
+- Bundled Lovelace card (`custom:roidmi-x20lite-card`) registered
+  automatically by the integration and available in the dashboard card picker
+  as **Roidmi X20 Lite**.
+- Card displays the bundled vacuum photo, battery and voltage, state, filter
+  life, active error, low-speed power selector, confirmed filter reset,
+  **Refresh now** and collapsible polling interval controls.
+- Card editor with an entity picker; selecting any entity of the vacuum
+  automatically finds the remaining entities through the entity registry.
+  Labels follow Home Assistant's language (English/Polish), and the card
+  resolves related entities even if entity IDs were renamed.
+- CI checks the frontend JavaScript syntax and a new test verifies that the
+  card version matches `manifest.json` and that the frontend assets are
+  registered.
+
 ## [0.6.1] - 2026-12-15
 
 ### Changed
@@ -138,7 +156,8 @@ and this project follows [Semantic Versioning](https://semver.org/).
 - Lovelace dashboard example and Polish/English UI translations.
 - HACS metadata, MIT license and protocol unit tests.
 
-[Unreleased]: https://github.com/19arek93/HA_BLE_Roidmi/compare/v0.6.1...HEAD
+[Unreleased]: https://github.com/19arek93/HA_BLE_Roidmi/compare/v0.7.0...HEAD
+[0.7.0]: https://github.com/19arek93/HA_BLE_Roidmi/compare/v0.6.1...v0.7.0
 [0.6.1]: https://github.com/19arek93/HA_BLE_Roidmi/compare/v0.6.0...v0.6.1
 [0.6.0]: https://github.com/19arek93/HA_BLE_Roidmi/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/19arek93/HA_BLE_Roidmi/compare/v0.4.0...v0.5.0

@@ -1,0 +1,46 @@
+"""Static consistency tests for the bundled Lovelace card."""
+
+from __future__ import annotations
+
+import json
+import re
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+COMPONENT_DIR = ROOT / "custom_components" / "roidmi_x20lite"
+FRONTEND_DIR = COMPONENT_DIR / "frontend"
+CARD_JS = FRONTEND_DIR / "roidmi-x20lite-card.js"
+CARD_IMAGE = FRONTEND_DIR / "roidmi-x20lite.webp"
+
+
+class FrontendCardTests(unittest.TestCase):
+    """Check that the bundled card is packaged and versioned consistently."""
+
+    def test_card_assets_exist(self) -> None:
+        self.assertTrue(CARD_JS.is_file())
+        self.assertTrue(CARD_IMAGE.is_file())
+        self.assertGreater(CARD_IMAGE.stat().st_size, 1000)
+
+    def test_card_version_matches_manifest(self) -> None:
+        manifest = json.loads((COMPONENT_DIR / "manifest.json").read_text(encoding="utf-8"))
+        card_source = CARD_JS.read_text(encoding="utf-8")
+        match = re.search(r'const CARD_VERSION = "([^"]+)";', card_source)
+        self.assertIsNotNone(match)
+        assert match is not None
+        self.assertEqual(match.group(1), manifest["version"])
+
+    def test_frontend_registration(self) -> None:
+        manifest = json.loads((COMPONENT_DIR / "manifest.json").read_text(encoding="utf-8"))
+        setup_source = (COMPONENT_DIR / "__init__.py").read_text(encoding="utf-8")
+        card_source = CARD_JS.read_text(encoding="utf-8")
+        self.assertIn("frontend", manifest["dependencies"])
+        self.assertIn("add_extra_js_url", setup_source)
+        self.assertIn("async_register_static_paths", setup_source)
+        self.assertIn("CARD_FILENAME = \"roidmi-x20lite-card.js\"", setup_source)
+        self.assertIn("customElements.define(CARD_TYPE", card_source)
+        self.assertIn("custom:${CARD_TYPE}", card_source)
+
+
+if __name__ == "__main__":
+    unittest.main()

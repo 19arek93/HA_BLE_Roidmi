@@ -4,8 +4,8 @@
 
 | Version | Supported |
 |---|---|
-| 0.6.x | Yes |
-| < 0.6.0 | No |
+| 0.7.x | Yes |
+| < 0.7.0 | No |
 
 ## Reporting a vulnerability
 
@@ -23,7 +23,9 @@ when the report has been reviewed.
 
 This integration communicates only locally with the vacuum over Bluetooth LE.
 It does not use a Xiaomi/Roidmi account, cloud service or network sockets, and it
-does not store credentials. Relevant security concerns include:
+does not store credentials. The bundled Lovelace card and its photo are served
+locally by Home Assistant and load no external scripts or CDN resources.
+Relevant security concerns include:
 
 - unintended BLE writes or commands sent to the vacuum;
 - handling of malformed or unexpected frames from a device;

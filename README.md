@@ -22,7 +22,10 @@ app, a Xiaomi account, or cloud access.
   vacuum starts) from Home Assistant.
 - Supports manual selection of untested Bluetooth devices with a read-only
   compatibility probe (reads `FFD1–FFD6`; never sends commands during setup).
-- Exposes everything as standard HA entities — a normal Lovelace card is enough.
+- Exposes everything as standard HA entities and bundles a ready-to-use
+  Lovelace card with the vacuum photo, key readings and quick controls.
+  The card is registered automatically and appears in the dashboard card
+  picker as **Roidmi X20 Lite** after Home Assistant restarts.
 
 ## Requirements
 
@@ -158,9 +161,34 @@ with raw code attributes, while the binary sensor has the Home Assistant
 
 ## Home Assistant card
 
-Example: [`examples/dashboard.yaml`](examples/dashboard.yaml).
-Paste it into the Lovelace card editor and adjust the entity IDs if your device
-has a different name.
+The integration bundles a Lovelace card that appears in the dashboard card
+picker as **Roidmi X20 Lite** after Home Assistant restarts.
+
+1. Edit the dashboard and choose **Add card**.
+2. Search for **Roidmi X20 Lite** and select the card.
+3. Pick any entity of the vacuum (the Battery sensor is listed first); the
+   card finds the remaining entities automatically.
+4. Save the dashboard.
+
+The card shows the bundled vacuum photo, battery level, estimated voltage
+(when available), working/charging state, filter life, active error, default
+low-speed power selector, confirmed filter reset and **Refresh now**. Polling
+intervals are available in the collapsible section at the bottom and can be
+hidden with `show_polling: false`. `show_image: false` hides the photo. The
+interface follows the Home Assistant language (English/Polish).
+
+Equivalent YAML (replace the entity with any entity of your vacuum):
+
+```yaml
+type: custom:roidmi-x20lite-card
+entity: sensor.roidmi_x20_lite_battery
+```
+
+Example with options: [`examples/custom-card.yaml`](examples/custom-card.yaml).
+
+Alternative without the custom card: [`examples/dashboard.yaml`](examples/dashboard.yaml)
+uses only built-in Home Assistant cards; paste it into the Lovelace card
+editor and adjust the entity IDs if needed.
 
 ## Limitations
 
@@ -201,6 +229,8 @@ Release so HACS can detect updates.
   retryable Refresh now button and clearer timeout errors, known compatible
   devices highlighted in the setup list.
 - `0.6.1` — documentation audit and updates for the 0.6.x feature set.
+- `0.7.0` — bundled Lovelace card with photo, readings, quick controls,
+  collapsible polling settings and an entity-picker editor.
 
 ## Diagnostic tools
 
@@ -215,9 +245,11 @@ integration itself. Write tools require `--yes`. See
 
 ```text
 custom_components/roidmi_x20lite/   Home Assistant integration
+  frontend/                         bundled Lovelace card and photo
 docs/                               protocol, development, testing, releasing
-examples/dashboard.yaml             Lovelace card example
-tests/                              parser unit tests
+examples/custom-card.yaml           bundled card example
+examples/dashboard.yaml             built-in Lovelace cards example
+tests/                              parser and frontend consistency tests
 tools/                              BLE investigation / maintenance scripts
 ```
 

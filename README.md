@@ -231,6 +231,7 @@ Release so HACS can detect updates.
 - `0.6.1` — documentation audit and updates for the 0.6.x feature set.
 - `0.7.0` — bundled Lovelace card with photo, readings, quick controls,
   collapsible polling settings and an entity-picker editor.
+- `0.7.1` — readable power dropdown options in dark and light themes.
 
 ## Diagnostic tools
 

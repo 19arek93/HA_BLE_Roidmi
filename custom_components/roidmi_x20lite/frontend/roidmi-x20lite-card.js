@@ -1,5 +1,5 @@
 const DOMAIN = "roidmi_x20lite";
-const CARD_VERSION = "0.7.0";
+const CARD_VERSION = "0.7.1";
 const CARD_TYPE = "roidmi-x20lite-card";
 const EDITOR_TYPE = "roidmi-x20lite-card-editor";
 const IMAGE_URL = new URL("./roidmi-x20lite.webp", import.meta.url).href;
@@ -439,6 +439,15 @@ const CARD_STYLES = `
     font-size: 13px;
     font-weight: 600;
     cursor: pointer;
+  }
+
+  .power-select option {
+    background-color: var(--card-background-color, #ffffff);
+    color: var(--primary-text-color, #1f2937);
+  }
+
+  .power-select option:disabled {
+    color: var(--secondary-text-color, #6b7280);
   }
 
   .select-wrap ha-icon {
@@ -1441,6 +1450,10 @@ class RoidmiX20LiteCard extends HTMLElement {
         }
       }
       el.powerSelect.disabled = offline || isBusy || powerUnavailable;
+      const darkMode = this._hass?.themes?.darkMode;
+      if (typeof darkMode === "boolean") {
+        el.powerSelect.style.colorScheme = darkMode ? "dark" : "light";
+      }
     }
 
     el.resetBtn.hidden = !resetEntity;

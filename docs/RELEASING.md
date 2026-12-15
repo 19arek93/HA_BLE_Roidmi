@@ -101,6 +101,7 @@ Examples from the existing history:
 - **v0.7.0** — bundled Lovelace card with vacuum photo, readings, quick
   controls, collapsible polling settings, entity-picker editor, PL/EN labels
   and automatic entity lookup by device.
+- **v0.7.1** — readable power dropdown options in dark and light themes.
 
 ## HACS distribution
 

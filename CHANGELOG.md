@@ -7,6 +7,15 @@ and this project follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.7.1] - 2026-12-15
+
+### Fixed
+
+- Power dropdown options are now readable in dark and light themes: option
+  rows use the Home Assistant card background/text colors and the select
+  follows the active theme color scheme, fixing light text on a white popup
+  in dark mode.
+
 ## [0.7.0] - 2026-12-15
 
 ### Added
@@ -156,7 +165,8 @@ and this project follows [Semantic Versioning](https://semver.org/).
 - Lovelace dashboard example and Polish/English UI translations.
 - HACS metadata, MIT license and protocol unit tests.
 
-[Unreleased]: https://github.com/19arek93/HA_BLE_Roidmi/compare/v0.7.0...HEAD
+[Unreleased]: https://github.com/19arek93/HA_BLE_Roidmi/compare/v0.7.1...HEAD
+[0.7.1]: https://github.com/19arek93/HA_BLE_Roidmi/compare/v0.7.0...v0.7.1
 [0.7.0]: https://github.com/19arek93/HA_BLE_Roidmi/compare/v0.6.1...v0.7.0
 [0.6.1]: https://github.com/19arek93/HA_BLE_Roidmi/compare/v0.6.0...v0.6.1
 [0.6.0]: https://github.com/19arek93/HA_BLE_Roidmi/compare/v0.5.0...v0.6.0

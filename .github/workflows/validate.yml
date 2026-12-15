@@ -15,7 +15,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Check out repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       # Repository description, topics, brand assets and images are optional for
       # a custom HACS integration and are not required to validate the code.

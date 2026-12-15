@@ -7,6 +7,14 @@ and this project follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.0.2] - 2026-12-15
+
+### Changed
+
+- Moved and expanded the project credits in `README.md` before the
+  Compatibility section, with links to the open-source projects, protocol
+  references and libraries the integration is based on.
+
 ## [1.0.1] - 2026-12-15
 
 ### Fixed
@@ -211,7 +219,8 @@ and this project follows [Semantic Versioning](https://semver.org/).
 - Lovelace dashboard example and Polish/English UI translations.
 - HACS metadata, MIT license and protocol unit tests.
 
-[Unreleased]: https://github.com/19arek93/ha-roidmi-cordless-vacuum/compare/v1.0.1...HEAD
+[Unreleased]: https://github.com/19arek93/ha-roidmi-cordless-vacuum/compare/v1.0.2...HEAD
+[1.0.2]: https://github.com/19arek93/ha-roidmi-cordless-vacuum/compare/v1.0.1...v1.0.2
 [1.0.1]: https://github.com/19arek93/ha-roidmi-cordless-vacuum/compare/v1.0.0...v1.0.1
 [1.0.0]: https://github.com/19arek93/ha-roidmi-cordless-vacuum/compare/v0.8.0...v1.0.0
 [0.8.0]: https://github.com/19arek93/ha-roidmi-cordless-vacuum/compare/v0.7.1...v0.8.0

@@ -14,6 +14,28 @@ Assistant.
 > This is an independent community project. It is not affiliated with or
 > endorsed by Roidmi or Xiaomi.
 
+## Based on and credits
+
+This integration is an independent implementation built on the work of the
+open-source community and publicly documented protocol knowledge:
+
+- [`devbis/ble2mqtt`](https://github.com/devbis/ble2mqtt) (MIT) — open-source
+  implementation of the Roidmi cleaner protocol, used as the main reference for
+  BLE frames and commands; see also
+  [issue #82](https://github.com/devbis/ble2mqtt/issues/82) (“Support for
+  Roidmi NEX2 Pro”).
+- Xiaomi Home plugin `roidmi.cleaner.v382` — vendor plugin used only as
+  protocol documentation; no vendor code is copied or bundled.
+- [Gadgetbridge PR #6674](https://codeberg.org/Freeyourgadget/Gadgetbridge/pulls/6674)
+  — support for the older Roidmi F8; the voltage-based battery percentage
+  approach comes from there.
+- [Home Assistant Bluetooth](https://www.home-assistant.io/integrations/bluetooth/),
+  [`bleak`](https://github.com/hbldh/bleak) and
+  [`bleak-retry-connector`](https://github.com/Bluetooth-Devices/bleak-retry-connector)
+  — the Bluetooth LE communication and connection-retry foundation.
+- Our own BLE captures from a tested Roidmi X20 Lite (service `0xFFD0`,
+  `FFD1`–`FFD6`) and future model reports from the community.
+
 ## Compatibility
 
 Only the **Roidmi X20 Lite** (`ROIDMI NEX Vacuum`, BLE `V0.0.6`, MCU `V0.1.3`)
@@ -310,6 +332,8 @@ Release so HACS can detect updates.
   custom vacuum photo option added.
 - `1.0.1` — integration brand icon (`brand/icon.png`) shown in Home Assistant
   instead of the missing-icon placeholder.
+- `1.0.2` — expanded and moved project credits with source links before the
+  Compatibility section.
 
 ## Diagnostic tools
 
@@ -356,19 +380,6 @@ real BLE MAC addresses, raw captures or vendor application code; `logs/`,
 When reporting a model or bug, follow the redaction steps in
 [docs/COMPATIBILITY.md](docs/COMPATIBILITY.md#6-remove-personal-data-before-posting)
 and never post raw logs containing real addresses or tokens.
-
-## Sources and credits
-
-- [`devbis/ble2mqtt`](https://github.com/devbis/ble2mqtt) — open-source (MIT)
-  implementation of the Roidmi cleaner protocol; issue #82 “Support for Roidmi
-  NEX2 Pro”.
-- Xiaomi Home plugin `roidmi.cleaner.v382` — used as protocol documentation,
-  without copying vendor code.
-- [Gadgetbridge PR #6674](https://codeberg.org/Freeyourgadget/Gadgetbridge/pulls/6674)
-  — support for the older Roidmi F8; the voltage-based percentage approach
-  comes from there.
-- Our own BLE captures from a tested Roidmi X20 Lite (service 0xFFD0,
-  FFD1–FFD6), and future model reports from the community.
 
 ## License
 

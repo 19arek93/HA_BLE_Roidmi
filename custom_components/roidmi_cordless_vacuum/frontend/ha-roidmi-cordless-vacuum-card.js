@@ -1,5 +1,5 @@
 const DOMAIN = "roidmi_cordless_vacuum";
-const CARD_VERSION = "1.0.1";
+const CARD_VERSION = "1.0.2";
 const CARD_TYPE = "ha-roidmi-cordless-vacuum-card";
 const EDITOR_TYPE = "ha-roidmi-cordless-vacuum-card-editor";
 const IMAGE_URL = new URL("./vacuum.webp", import.meta.url).href;

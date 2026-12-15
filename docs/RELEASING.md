@@ -111,6 +111,10 @@ Examples from the existing history:
   repository rename to `ha-roidmi-cordless-vacuum`; removed model-specific
   defaults; added compatibility matrix, model-report guide and custom card
   photo; breaking domain/card type rename with migration notes.
+- **v1.0.1** — integration brand icon (`brand/icon.png`) for the Home Assistant
+  integration tile.
+- **v1.0.2** — project credits and source links moved before Compatibility in
+  the README.
 
 ## HACS distribution
 

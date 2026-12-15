@@ -59,8 +59,8 @@ an X20 Lite (firmware V0.0.6, MCU V0.1.3).
 
 **Battery percentage** is estimated from the 8S Li-ion pack voltage because
 the X20 Lite does not report a usable percentage over BLE (the `FFD1` byte is
-always `0`). The raw value is still available as a diagnostic entity. Full
-charge was observed at approximately 32.6–33.6 V.
+always `0`). The raw value is still available as a diagnostic entity (disabled
+by default). Full charge was observed at approximately 32.6–33.6 V.
 
 ### Understanding the two usage counters
 
@@ -140,7 +140,7 @@ without reloading the integration.
 - `sensor.*_error` — active error or `OK`
 - `binary_sensor.*_problem` — problem (device class `problem`)
 - `button.*_reset_filter` — reset the HEPA filter counter (confirmed by polling `FFD3`)
-- `button.*_refresh_now` — request an immediate poll
+- `button.*_refresh_now` — request an immediate poll; remains available for retry after failed polls
 - `select.*_low_speed_power` — **Power**: default low-speed power used when the
   vacuum starts
 - `number.*_interval_not_charging`, `number.*_interval_charging`,
@@ -200,6 +200,7 @@ Release so HACS can detect updates.
 - `0.6.0` — separate working/cleaning polling interval, 1–360 minute limits,
   retryable Refresh now button and clearer timeout errors, known compatible
   devices highlighted in the setup list.
+- `0.6.1` — documentation audit and updates for the 0.6.x feature set.
 
 ## Diagnostic tools
 
@@ -224,7 +225,8 @@ tools/                              BLE investigation / maintenance scripts
 
 - Collect more voltage/SOC points to improve the estimated battery curve,
   especially under load.
-- Verify more low-speed power values and error codes on real hardware.
+- Verify startup/suction behavior of all 11 low-speed power values and more
+  error codes on real hardware.
 - Report the X20 Lite quirks upstream to `devbis/ble2mqtt` (product ID 1108,
   raw battery byte, idle disconnect, filter reset, default power command).
 - Consider HACS default repository submission once a few GitHub Releases exist

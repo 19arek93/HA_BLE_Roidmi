@@ -49,9 +49,9 @@ address observed during development is not needed to reproduce the tests.
 | FFD3 counters and HEPA time | Verified | counters advance only while motor runs |
 | FFD4 firmware versions | Verified | `V0.1.3` / `V0.0.6` |
 | FFD6 error frame `OK` | Verified | `a6 51 51 51 51 00 01 f0` |
-| HEPA filter reset (`A2 52`) | Verified | HEPA 44545 s -> 0 s; filter 0% -> 100%; errors `OK`; integration polls FFD3 for confirmation |
-| Untested-device read-only compatibility probe | Implemented | Reads FFD1–FFD6 without writes, records supported characteristics; manual flow tested on X20 Lite, other models not tested |
-| BLE retry connector | Implemented | Connections use `bleak_retry_connector.establish_connection`; removes the `BleakClient.connect()` warning |
+| HEPA filter reset (`A2 52`) | Verified | HEPA 44545 s -> 0 s; filter 0% -> 100%; errors `OK`; integration now polls FFD3 and resends once if unconfirmed |
+| Untested-device read-only compatibility probe | Implemented | Reads FFD1–FFD6 without writes and records supported characteristics; only the X20 Lite frames and direct BLE tools were tested, other models are untested |
+| BLE retry connector | Implemented | Connections use `bleak_retry_connector.establish_connection`; the `BleakClient.connect()` warning should disappear after updating |
 | Low-speed power 60–400 W (`A2 51`) | Verified readback | All 11 values in `docs/PROTOCOL.md` confirmed in valid FFD2 state frames; 4-byte and 5-byte commands both work |
 | Vacuum starts in the configured power | Not measured independently | FFD2 setting readback is verified; startup behavior was not bench-measured |
 | Idle BLE disconnect | Verified | dropped after ~2–4 s without activity |

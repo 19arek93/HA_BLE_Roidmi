@@ -9,14 +9,16 @@ integration, run the protocol tools, and test changes safely.
 custom_components/roidmi_x20lite/
   __init__.py          config entry setup/unload
   manifest.json        HACS/HA manifest (Bluetooth matcher lives here)
-  config_flow.py       Bluetooth discovery and confirmation
+  config_flow.py       discovery, manual device selection, options and probe flow
   coordinator.py       short-lived BLE polling and write commands
+  probe.py             read-only FFD1-FFD6 compatibility probe
   entity.py            shared device info and availability
   protocol.py          frame parser and battery curve
   sensor.py            battery/voltage/state/filter/diagnostic sensors
   binary_sensor.py     charging and problem sensors
-  button.py            HEPA filter reset button
+  button.py            HEPA filter reset and Refresh now buttons
   select.py            default low-speed power selector
+  number.py            polling-interval configuration entities
   translations/        English and Polish UI strings
 examples/dashboard.yaml
 tests/test_protocol.py
@@ -137,8 +139,9 @@ reported. This changes the filter counter, so run it only when intentional.
 .\.venv\Scripts\python.exe tools\probe_speed.py --yes
 ```
 
-Writes 80 W, reads it back, then restores 60 W. Use it to validate a new
-firmware's handling of `A2 51 HH LL`.
+By default writes 80 W, reads it back, then restores 60 W. Use `--powers`,
+`--variant 4|5`, and `--delay` to test other raw values or command variants
+when validating a new firmware's handling of `A2 51 HH LL`.
 
 ### Standalone protocol decoder
 
@@ -182,13 +185,17 @@ update both copies and add a test.
   vacuum does not confirm within 1.5 s, the command is resent once. This handles
   the transient 4-byte command echo returned right after a write.
 - All entities inherit from `RoidmiEntity`; the device registry entry is keyed by
-  the BLE address and uses the stored device name/model from the probe flow.
+  the BLE address and uses the stored device name/model from the probe flow
+  (older entries without this metadata fall back to the X20 Lite defaults).
+- The Compatibility diagnostic sensor reports which characteristics answered
+  the setup probe; raw diagnostic sensors remain disabled by default and can be
+  enabled manually in Home Assistant.
 
 ### Adding or changing an entity
 
 1. Add the field/property to `protocol.py` and a test frame to
    `tests/test_protocol.py`.
-2. Add a sensor/binary sensor/select/button description.
+2. Add a sensor/binary sensor/select/number/button description.
 3. Add the translation key to `translations/en.json` and `translations/pl.json`.
 4. Update `README.md`, `CHANGELOG.md` and the dashboard example if user-facing.
 5. Run Ruff and the unit tests.
@@ -204,6 +211,9 @@ If discovery does not find the vacuum:
 - Make sure the vacuum is advertising and within range; bring it near the HA
   host or add an ESPHome Bluetooth proxy.
 - Check Settings → Devices & services → Bluetooth for the device.
+- In **Add integration → Roidmi X20 Lite**, the manual flow lists all
+  discovered connectable Bluetooth devices; known compatible Roidmi devices
+  are at the top and marked `✅`.
 - Enable debug logging:
 
 ```yaml

@@ -14,7 +14,7 @@ body:
     attributes:
       label: Integration version
       description: Version shown in HACS or in manifest.json
-      placeholder: "0.2.0"
+      placeholder: "0.6.0"
     validations:
       required: true
 
@@ -30,7 +30,7 @@ body:
     id: firmware
     attributes:
       label: Vacuum firmware / MCU version
-      description: From the Firmware sensor attributes, if available
+      description: From the Firmware diagnostic sensor attributes (disabled by default; enable it if hidden), if available
       placeholder: "BLE V0.0.6 / MCU V0.1.3"
 
   - type: dropdown

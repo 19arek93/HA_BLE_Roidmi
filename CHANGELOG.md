@@ -7,6 +7,16 @@ and this project follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.6.1] - 2026-12-15
+
+### Changed
+
+- Documentation audit for the 0.6.x feature set: updated repository layout,
+  polling options and ranges, compatibility/probe behavior, refresh/error
+  handling, protocol notes, release history, issue template version and
+  supported security versions; clarified Error vs Problem entities and the
+  release Latest behavior.
+
 ## [0.6.0] - 2026-12-15
 
 ### Added
@@ -128,7 +138,8 @@ and this project follows [Semantic Versioning](https://semver.org/).
 - Lovelace dashboard example and Polish/English UI translations.
 - HACS metadata, MIT license and protocol unit tests.
 
-[Unreleased]: https://github.com/19arek93/HA_BLE_Roidmi/compare/v0.6.0...HEAD
+[Unreleased]: https://github.com/19arek93/HA_BLE_Roidmi/compare/v0.6.1...HEAD
+[0.6.1]: https://github.com/19arek93/HA_BLE_Roidmi/compare/v0.6.0...v0.6.1
 [0.6.0]: https://github.com/19arek93/HA_BLE_Roidmi/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/19arek93/HA_BLE_Roidmi/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/19arek93/HA_BLE_Roidmi/compare/v0.3.0...v0.4.0

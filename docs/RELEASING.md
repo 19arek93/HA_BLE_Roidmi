@@ -9,9 +9,9 @@ The integration follows [Semantic Versioning](https://semver.org/):
 
 | Change | Bump | Example |
 |---|---|---|
-| bug fix, documentation, translation, typo | patch | `0.2.0` -> `0.2.1` |
-| new feature, new entity, new command | minor | `0.2.0` -> `0.3.0` |
-| breaking change or major redesign | major | `0.2.0` -> `1.0.0` |
+| bug fix, documentation, translation, typo | patch | `0.6.0` -> `0.6.1` |
+| new feature, new entity, new command | minor | `0.6.0` -> `0.7.0` |
+| breaking change or major redesign | major | `0.6.0` -> `1.0.0` |
 
 A new project starts at `0.1.0`. Every release needs a 2–5 line summary that
 describes what changed and why. The summary is used in three places:
@@ -55,21 +55,23 @@ Checklist:
 
 ```powershell
 git add .
-git commit -m "v0.2.1: short description of the change"
-git tag -a v0.2.1 -m "v0.2.1: short description of the change"
+git commit -m "v0.6.1: short description of the change"
+git tag -a v0.6.1 -m "v0.6.1: short description of the change"
 git push origin main --follow-tags
 ```
 
 3. Create a **GitHub Release** from the tag. HACS consumes releases, so a tag
-   without a GitHub Release is not enough for HACS update detection.
+   without a GitHub Release is not enough for HACS update detection. GitHub
+   marks the most recently published release as Latest; when backfilling an
+   older version, explicitly set the newest version as Latest.
 
 With the GitHub CLI:
 
 ```powershell
-gh release create v0.2.1 --title "v0.2.1" --notes @release-notes.md
+gh release create v0.6.1 --title "v0.6.1" --notes @release-notes.md
 ```
 
-Or in the GitHub UI: **Releases → Draft a new release → choose tag `v0.2.1` →
+Or in the GitHub UI: **Releases → Draft a new release → choose tag `v0.6.1` →
 paste the release notes → Publish release**.
 
 ### Release notes template
@@ -86,6 +88,14 @@ Examples from the existing history:
   Lovelace card, PL/EN UI translations.
 - **v0.2.0** — default low-speed power select (`A2 51`), raw use counter
   clarification, estimated cleaned-area attribute.
+- **v0.3.0** — privacy checks, confirmed power writes, localized UI messages,
+  raw diagnostics disabled by default.
+- **v0.4.0** — adaptive polling intervals, unavailable backoff, cached firmware
+  reads and the Refresh now button.
+- **v0.5.0** — device-page interval entities, untested-device selection and
+  compatibility probe, confirmed filter reset, retry-capable BLE connections.
+- **v0.6.0** — separate working interval, 1–360 minute limits, retryable
+  Refresh now button, clearer timeout errors and highlighted known devices.
 
 ## HACS distribution
 

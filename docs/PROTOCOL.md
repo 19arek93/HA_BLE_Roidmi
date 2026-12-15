@@ -74,9 +74,10 @@ len = 8; 6 + 0x42 + 0x0c + 0xc0 = 0x0114  -> valid
 ```
 
 `FFD4` (versions) does not use this checksum. After a command write, `FFD2` can
-temporarily contain a short echo of the command (for example `a2 52`), which is
-not a valid state frame. The integration ignores invalid frames and keeps the
-last known state.
+temporarily contain a short echo of the command (for example `a2 52` or
+`a2 51 HH LL`), which is not a valid state frame. The integration ignores
+invalid frames, keeps the last known state, and polls after writes until the
+command result is confirmed.
 
 ## FFD1 — battery voltage
 
@@ -236,7 +237,9 @@ When `remaining` reaches 0, the vendor app reports a logical `FilterExpired`
 `FilterExpired` to its error sensor when the calculated filter life is 0.
 
 Resetting the filter writes `A2 52` and results in `hepa_used = 0`; the total
-cleaning counter is not reset.
+cleaning counter is not reset. The integration polls `FFD3` until
+`hepa_used_seconds == 0` and resends `A2 52` once after 1.5 s if the reset is
+not confirmed yet.
 
 ## FFD4 — versions
 

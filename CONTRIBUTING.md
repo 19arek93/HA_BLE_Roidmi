@@ -58,7 +58,8 @@ git config core.hooksPath .githooks
 - Follow the existing Home Assistant patterns: coordinator-based entities,
   `translation_key` for names, `EntityCategory.DIAGNOSTIC` for diagnostic data.
 - The integration has no third-party runtime requirements beyond what Home
-  Assistant's Bluetooth integration already provides (`bleak`).
+  Assistant's Bluetooth integration already provides (`bleak` and
+  `bleak-retry-connector`).
 - Keep the protocol parser independent of Home Assistant imports so it remains
   unit-testable without HA installed.
 - Do not copy code from the vendor application or plugin. Use vendor code only

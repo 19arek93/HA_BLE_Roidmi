@@ -11,6 +11,7 @@ from .const import (
     CONF_INTERVAL_CHARGING,
     CONF_INTERVAL_NOT_CHARGING,
     CONF_INTERVAL_UNAVAILABLE,
+    CONF_INTERVAL_WORKING,
     MAX_INTERVAL_MINUTES,
     MIN_INTERVAL_MINUTES,
 )
@@ -31,6 +32,7 @@ async def async_setup_entry(
         [
             RoidmiNotChargingIntervalNumber(coordinator),
             RoidmiChargingIntervalNumber(coordinator),
+            RoidmiWorkingIntervalNumber(coordinator),
             RoidmiUnavailableIntervalNumber(coordinator),
         ]
     )
@@ -101,6 +103,20 @@ class RoidmiChargingIntervalNumber(RoidmiIntervalNumber):
             coordinator,
             "interval_charging",
             CONF_INTERVAL_CHARGING,
+        )
+
+
+class RoidmiWorkingIntervalNumber(RoidmiIntervalNumber):
+    """Polling interval when the vacuum is working."""
+
+    _attr_translation_key = "interval_working"
+
+    def __init__(self, coordinator: RoidmiCoordinator) -> None:
+        """Initialize the working interval entity."""
+        super().__init__(
+            coordinator,
+            "interval_working",
+            CONF_INTERVAL_WORKING,
         )
 
 

@@ -111,15 +111,17 @@ firmware. Put the vacuum next to the development host and close any vendor app.
    **Refresh now**), then restore `60 W`. If you want to verify startup
    behavior, start the vacuum after each setting and observe the power LEDs.
 7. **Options**: open **Configure** and the device-page configuration entities;
-   check that the three polling intervals default to 5/1/5 minutes, can be
-   changed between 1 and 10 minutes, and stay synchronized in both places.
+   check that the four polling intervals default to 5/1/1/5 minutes, can be
+   changed between 1 and 360 minutes, and stay synchronized in both places.
 8. **Untested device flow**: in **Add integration → Roidmi X20 Lite**, select a
    discovered device manually; confirm the read-only probe reports
    `FFD1–FFD6` results and that an unrelated Bluetooth device without valid
    Roidmi frames is rejected.
 9. **Out of range**: move the vacuum away; entities become unavailable; confirm
-   the unavailable retry interval is used, then bring it back and press
-   **Refresh now** or wait for the next poll to recover.
+   the unavailable retry interval is used, that the **Refresh now** button
+   stays clickable, and that the error log contains a descriptive timeout/BLE
+   message. Bring it back and press **Refresh now** or wait for the next poll
+   to recover.
 10. **Log check**: confirm no `BleakClient.connect() called without
     bleak-retry-connector` warning appears in the Home Assistant log.
 

@@ -36,9 +36,11 @@ app, a Xiaomi account, or cloud access.
   integration therefore connects periodically, reads the data, and disconnects.
   Polling intervals are configurable in the integration options or directly
   on the device page with configuration entities (defaults: 5 minutes when not
-  charging and when unavailable, 1 minute when charging). The **Refresh now**
-  button requests an immediate poll. The integration uses Home Assistant's
-  `bleak-retry-connector` for reliable connection establishment.
+  charging and when unavailable, 1 minute when charging and when working,
+  range 1–360 minutes). The **Refresh now** button requests an immediate poll
+  and stays available after a failed poll so it can be used to retry. The
+  integration uses Home Assistant's `bleak-retry-connector` for reliable
+  connection establishment.
 
 ## How it works
 
@@ -101,7 +103,8 @@ strings are available in English and Polish.
 4. Place the vacuum within range of HA Bluetooth (for example, on its charger).
 5. Settings → Devices & services → **Add integration** → “Roidmi X20 Lite”.
    Devices advertising `0xFFD0` are discovered automatically; alternatively,
-   the manual flow lists all discovered Bluetooth devices for selection. A
+   the manual flow lists all discovered Bluetooth devices for selection, with
+   known compatible Roidmi devices sorted at the top and marked `✅`. A
    read-only probe checks which `FFD1–FFD6` characteristics return valid
    Roidmi frames before the entry is created.
 
@@ -113,11 +116,13 @@ Copy the `custom_components/roidmi_x20lite` directory to
 ## Options
 
 Open **Settings → Devices & services → Roidmi X20 Lite → Configure**, or use
-the three configuration number entities on the device page / Lovelace card, to
-choose the polling intervals (1–10 minutes each):
+the four configuration number entities on the device page / Lovelace card, to
+choose the polling intervals (1–360 minutes each):
 
-- **Poll when not charging** (default 5 minutes) — standby or working;
+- **Poll when not charging** (default 5 minutes) — standby or other non-charging,
+  non-working state;
 - **Poll when charging** (default 1 minute);
+- **Poll when working** (default 1 minute) — while the vacuum reports cleaning;
 - **Poll when unavailable** (default 5 minutes) — retry interval after failed
   connection attempts until the vacuum responds again.
 
@@ -139,11 +144,17 @@ without reloading the integration.
 - `select.*_low_speed_power` — **Power**: default low-speed power used when the
   vacuum starts
 - `number.*_interval_not_charging`, `number.*_interval_charging`,
-  `number.*_interval_unavailable` — configuration entities for polling intervals
+  `number.*_interval_working`, `number.*_interval_unavailable` — configuration
+  entities for polling intervals (1–360 minutes)
 - diagnostic entities: battery voltage, filter used time, total cleaning time,
   compatibility (which characteristics answered the read-only probe)
 - diagnostic entities disabled by default (can be enabled in HA): reported raw
   battery percentage, raw use counter, firmware/software versions
+
+`sensor.*_error` and `binary_sensor.*_problem` are intentionally based on the
+same error state: the sensor gives a readable text summary (`OK`, error names)
+with raw code attributes, while the binary sensor has the Home Assistant
+`problem` device class for dashboards, automations and device triggers.
 
 ## Home Assistant card
 
@@ -186,6 +197,9 @@ Release so HACS can detect updates.
 - `0.5.0` — device-page polling interval entities, untested-device selection
   and compatibility probe, confirmed filter reset, retry-capable BLE
   connections.
+- `0.6.0` — separate working/cleaning polling interval, 1–360 minute limits,
+  retryable Refresh now button and clearer timeout errors, known compatible
+  devices highlighted in the setup list.
 
 ## Diagnostic tools
 

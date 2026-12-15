@@ -25,10 +25,12 @@ from .const import (
     CONF_INTERVAL_CHARGING,
     CONF_INTERVAL_NOT_CHARGING,
     CONF_INTERVAL_UNAVAILABLE,
+    CONF_INTERVAL_WORKING,
     CONF_SUPPORTED_CHARACTERISTICS,
     DEFAULT_INTERVAL_CHARGING_MINUTES,
     DEFAULT_INTERVAL_NOT_CHARGING_MINUTES,
     DEFAULT_INTERVAL_UNAVAILABLE_MINUTES,
+    DEFAULT_INTERVAL_WORKING_MINUTES,
     MAX_INTERVAL_MINUTES,
     MIN_INTERVAL_MINUTES,
     READ_CHARACTERISTICS,
@@ -63,6 +65,10 @@ class RoidmiCoordinator(DataUpdateCoordinator[RoidmiData]):
         self._charging_interval = self._interval_from_option(
             options.get(CONF_INTERVAL_CHARGING, DEFAULT_INTERVAL_CHARGING_MINUTES),
             DEFAULT_INTERVAL_CHARGING_MINUTES,
+        )
+        self._working_interval = self._interval_from_option(
+            options.get(CONF_INTERVAL_WORKING, DEFAULT_INTERVAL_WORKING_MINUTES),
+            DEFAULT_INTERVAL_WORKING_MINUTES,
         )
         self._unavailable_interval = self._interval_from_option(
             options.get(
@@ -107,6 +113,8 @@ class RoidmiCoordinator(DataUpdateCoordinator[RoidmiData]):
             interval = self._not_charging_interval
         elif key == CONF_INTERVAL_CHARGING:
             interval = self._charging_interval
+        elif key == CONF_INTERVAL_WORKING:
+            interval = self._working_interval
         else:
             interval = self._unavailable_interval
         return int(interval.total_seconds() // 60)
@@ -123,6 +131,10 @@ class RoidmiCoordinator(DataUpdateCoordinator[RoidmiData]):
         self._charging_interval = self._interval_from_option(
             options.get(CONF_INTERVAL_CHARGING, DEFAULT_INTERVAL_CHARGING_MINUTES),
             DEFAULT_INTERVAL_CHARGING_MINUTES,
+        )
+        self._working_interval = self._interval_from_option(
+            options.get(CONF_INTERVAL_WORKING, DEFAULT_INTERVAL_WORKING_MINUTES),
+            DEFAULT_INTERVAL_WORKING_MINUTES,
         )
         self._unavailable_interval = self._interval_from_option(
             options.get(
@@ -142,9 +154,11 @@ class RoidmiCoordinator(DataUpdateCoordinator[RoidmiData]):
             self._schedule_refresh()
 
     def _set_interval_for_data(self, data: RoidmiData) -> None:
-        """Select the normal polling interval based on charging state."""
+        """Select the normal polling interval based on device state."""
         if data.is_charging:
             self.update_interval = self._charging_interval
+        elif data.work_state == "working":
+            self.update_interval = self._working_interval
         else:
             self.update_interval = self._not_charging_interval
 
@@ -154,6 +168,7 @@ class RoidmiCoordinator(DataUpdateCoordinator[RoidmiData]):
             BleakClientWithServiceCache,
             ble_device,
             self.address,
+            max_attempts=2,
             use_services_cache=True,
         )
 
@@ -166,9 +181,15 @@ class RoidmiCoordinator(DataUpdateCoordinator[RoidmiData]):
             except UpdateFailed:
                 self.update_interval = self._unavailable_interval
                 raise
-            except (TimeoutError, BleakError, OSError) as err:
+            except TimeoutError as err:
                 self.update_interval = self._unavailable_interval
-                raise UpdateFailed(f"Could not read {self.address}: {err}") from err
+                raise UpdateFailed(
+                    f"Timed out reading {self.address} after {COMMAND_TIMEOUT} s"
+                ) from err
+            except (BleakError, OSError) as err:
+                self.update_interval = self._unavailable_interval
+                detail = str(err) or type(err).__name__
+                raise UpdateFailed(f"Could not read {self.address}: {detail}") from err
         if reads == 0:
             self.update_interval = self._unavailable_interval
             raise UpdateFailed(f"No data received from {self.address}")

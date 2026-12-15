@@ -34,12 +34,15 @@ from .const import (
     CONF_INTERVAL_CHARGING,
     CONF_INTERVAL_NOT_CHARGING,
     CONF_INTERVAL_UNAVAILABLE,
+    CONF_INTERVAL_WORKING,
     CONF_MODEL,
     CONF_SUPPORTED_CHARACTERISTICS,
     DEFAULT_INTERVAL_CHARGING_MINUTES,
     DEFAULT_INTERVAL_NOT_CHARGING_MINUTES,
     DEFAULT_INTERVAL_UNAVAILABLE_MINUTES,
+    DEFAULT_INTERVAL_WORKING_MINUTES,
     DEFAULT_NAME,
+    DEVICE_NAME_PREFIX,
     DOMAIN,
     MAX_INTERVAL_MINUTES,
     MIN_INTERVAL_MINUTES,
@@ -76,6 +79,13 @@ def _advertises_service(discovery_info: BluetoothServiceInfoBleak) -> bool:
     return SERVICE_UUID in service_uuids
 
 
+def _is_known_compatible(discovery_info: BluetoothServiceInfoBleak) -> bool:
+    """Return True for known Roidmi devices advertising FFD0."""
+    return _advertises_service(discovery_info) and _device_name(discovery_info).upper().startswith(
+        DEVICE_NAME_PREFIX
+    )
+
+
 def _is_tested_model(name: str) -> bool:
     """Return True for the tested X20 Lite / ROIDMI NEX Vacuum name."""
     return name.strip().upper() == "ROIDMI NEX VACUUM"
@@ -106,6 +116,7 @@ class RoidmiOptionsFlow(OptionsFlow):
                     for key in (
                         CONF_INTERVAL_NOT_CHARGING,
                         CONF_INTERVAL_CHARGING,
+                        CONF_INTERVAL_WORKING,
                         CONF_INTERVAL_UNAVAILABLE,
                     )
                 }
@@ -125,6 +136,13 @@ class RoidmiOptionsFlow(OptionsFlow):
                     default=options.get(
                         CONF_INTERVAL_CHARGING,
                         DEFAULT_INTERVAL_CHARGING_MINUTES,
+                    ),
+                ): INTERVAL_SELECTOR,
+                vol.Required(
+                    CONF_INTERVAL_WORKING,
+                    default=options.get(
+                        CONF_INTERVAL_WORKING,
+                        DEFAULT_INTERVAL_WORKING_MINUTES,
                     ),
                 ): INTERVAL_SELECTOR,
                 vol.Required(
@@ -230,11 +248,23 @@ class RoidmiConfigFlow(ConfigFlow, domain=DOMAIN):
             return self.async_abort(reason="no_devices_found")
 
         self._discovered_devices = devices
+        sorted_devices = sorted(
+            devices.items(),
+            key=lambda item: (
+                0 if _is_known_compatible(item[1]) else 1,
+                _device_label(item[1]).lower(),
+            ),
+        )
         options = [
-            {"value": address, "label": _device_label(info)}
-            for address, info in sorted(
-                devices.items(), key=lambda item: _device_label(item[1]).lower()
-            )
+            {
+                "value": address,
+                "label": (
+                    f"✅ {_device_label(info)}"
+                    if _is_known_compatible(info)
+                    else _device_label(info)
+                ),
+            }
+            for address, info in sorted_devices
         ]
         return self.async_show_form(
             step_id="user",

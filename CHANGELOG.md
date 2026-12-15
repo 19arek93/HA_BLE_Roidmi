@@ -7,6 +7,26 @@ and this project follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-15
+
+### Added
+
+- Separate working/cleaning polling interval (`interval_working`, default
+  1 minute) in the options flow and as a device-page number entity.
+- Polling interval limits expanded to 1–360 minutes for all four intervals.
+- Known compatible Roidmi devices advertising `0xFFD0` are sorted first and
+  marked with ✅ in the manual device selection list.
+
+### Fixed
+
+- **Refresh now** remains available after a failed poll, allowing immediate
+  retries instead of becoming greyed out.
+- BLE connection timeouts and errors now produce descriptive log messages
+  instead of `Could not read <address>:` with an empty reason; retry attempts
+  are capped and synchronized with the connection timeout.
+- Documented the difference between the readable Error sensor and the Problem
+  binary sensor.
+
 ## [0.5.0] - 2026-12-15
 
 ### Added
@@ -108,7 +128,8 @@ and this project follows [Semantic Versioning](https://semver.org/).
 - Lovelace dashboard example and Polish/English UI translations.
 - HACS metadata, MIT license and protocol unit tests.
 
-[Unreleased]: https://github.com/19arek93/HA_BLE_Roidmi/compare/v0.5.0...HEAD
+[Unreleased]: https://github.com/19arek93/HA_BLE_Roidmi/compare/v0.6.0...HEAD
+[0.6.0]: https://github.com/19arek93/HA_BLE_Roidmi/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/19arek93/HA_BLE_Roidmi/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/19arek93/HA_BLE_Roidmi/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/19arek93/HA_BLE_Roidmi/compare/v0.2.0...v0.3.0

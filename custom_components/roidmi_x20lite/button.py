@@ -41,6 +41,11 @@ class RoidmiRefreshNowButton(RoidmiEntity, ButtonEntity):
         super().__init__(coordinator)
         self._attr_unique_id = f"{coordinator.address}_refresh_now"
 
+    @property
+    def available(self) -> bool:
+        """Keep the manual retry button available after failed polls."""
+        return True
+
     async def async_press(self) -> None:
         """Refresh the coordinator data immediately."""
         await self.coordinator.async_refresh()
@@ -66,5 +71,5 @@ class RoidmiResetFilterButton(RoidmiEntity, ButtonEntity):
             raise HomeAssistantError(
                 translation_domain=DOMAIN,
                 translation_key="cannot_reset_filter",
-                translation_placeholders={"error": str(err)},
+                translation_placeholders={"error": str(err) or type(err).__name__},
             ) from err

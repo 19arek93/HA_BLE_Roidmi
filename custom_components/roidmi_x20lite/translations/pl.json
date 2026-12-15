@@ -3,7 +3,7 @@
     "flow": {
       "user": {
         "title": "Wybierz urządzenie Bluetooth",
-        "description": "Wybierz urządzenie, które ma zostać przetestowane pod kątem obsługi protokołu Roidmi. Nieprzetestowane modele mogą działać tylko częściowo.",
+        "description": "Wybierz urządzenie, które ma zostać przetestowane pod kątem obsługi protokołu Roidmi. Znane i kompatybilne urządzenia Roidmi są na górze listy i oznaczone ✅; nieprzetestowane modele mogą działać tylko częściowo.",
         "data": {
           "address": "Urządzenie Bluetooth"
         }
@@ -31,15 +31,17 @@
     "step": {
       "init": {
         "title": "Ustawienia Roidmi X20 Lite",
-        "description": "Wybierz częstotliwość odpytywania w minutach (1–10).",
+        "description": "Wybierz częstotliwość odpytywania w minutach (1–360).",
         "data": {
           "interval_not_charging": "Odpytywanie, gdy nie jest ładowany",
           "interval_charging": "Odpytywanie, gdy jest ładowany",
+          "interval_working": "Odpytywanie, gdy pracuje",
           "interval_unavailable": "Odpytywanie, gdy nie odpowiada"
         },
         "data_description": {
-          "interval_not_charging": "Używane, gdy odkurzacz jest w trybie czuwania lub pracuje.",
+          "interval_not_charging": "Używane, gdy odkurzacz jest w trybie czuwania lub innym stanie bez ładowania i pracy.",
           "interval_charging": "Używane, gdy odkurzacz zgłasza ładowanie.",
+          "interval_working": "Używane, gdy odkurzacz zgłasza pracę (odkurzanie).",
           "interval_unavailable": "Używane po nieudanych próbach połączenia, aż odkurzacz znów odpowie."
         }
       }
@@ -92,6 +94,9 @@
       },
       "interval_charging": {
         "name": "Odpytywanie: ładowany"
+      },
+      "interval_working": {
+        "name": "Odpytywanie: praca"
       },
       "interval_unavailable": {
         "name": "Odpytywanie: brak odpowiedzi"

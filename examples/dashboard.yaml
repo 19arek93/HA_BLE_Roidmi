@@ -28,6 +28,8 @@ cards:
         name: Poll when not charging
       - entity: number.roidmi_x20_lite_interval_charging
         name: Poll when charging
+      - entity: number.roidmi_x20_lite_interval_working
+        name: Poll when working
       - entity: number.roidmi_x20_lite_interval_unavailable
         name: Poll when unavailable
   - type: gauge

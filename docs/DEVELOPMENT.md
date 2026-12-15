@@ -154,19 +154,25 @@ update both copies and add a test.
   confirmation it runs a read-only probe (`probe.py`) against `FFD1–FFD6`,
   rejects a device only when no valid Roidmi frame is returned, and shows which
   characteristics are supported. Partial matches are allowed and recorded in
-  entry data (`supported_characteristics`, device name and model). The options
-  flow edits the three polling intervals (not charging, charging and
-  unavailable), each configurable from 1 to 10 minutes.
-- `number.py` exposes the same three polling intervals as configuration
+  entry data (`supported_characteristics`, device name and model). Known
+  compatible Roidmi devices advertising `FFD0` are sorted first and marked ✅
+  in the manual selection list. The options flow edits the four polling
+  intervals (not charging, charging, working and unavailable), each
+  configurable from 1 to 360 minutes.
+- `number.py` exposes the same four polling intervals as configuration
   entities on the device page, stored in `entry.options`.
 - `coordinator.py` resolves the HA Bluetooth device with
   `async_ble_device_from_address`, connects with
   `bleak_retry_connector.establish_connection` (`BleakClientWithServiceCache`),
   reads FFD1/FFD2/FFD3/FFD4/FFD6, and disconnects. Defaults are 5 minutes when
-  not charging, 1 minute when charging and 5 minutes after failed polls. FFD4
-  firmware versions are cached after the first successful read. Option changes
-  are applied live to the coordinator without reloading the entry.
-- The **Refresh now** button calls `async_refresh()` for an immediate poll.
+  not charging, 1 minute when charging, 1 minute when working and 5 minutes
+  after failed polls. FFD4 firmware versions are cached after the first
+  successful read. Option changes are applied live to the coordinator without
+  reloading the entry.
+- The **Refresh now** button calls `async_refresh()` for an immediate poll and
+  remains available after failed polls so the user can retry immediately.
+  Coordinator errors distinguish timeouts from BLE errors and include the
+  underlying error or exception type.
 - Invalid frames (for example the short FFD2 command echo) do not overwrite the
   last valid state.
 - `async_reset_filter` writes `A2 52` and polls FFD3 until `hepa_used_seconds`

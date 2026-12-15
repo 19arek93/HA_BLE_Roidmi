@@ -67,5 +67,5 @@ class RoidmiLowSpeedPowerSelect(RoidmiEntity, SelectEntity):
             raise HomeAssistantError(
                 translation_domain=DOMAIN,
                 translation_key="cannot_set_power",
-                translation_placeholders={"error": str(err)},
+                translation_placeholders={"error": str(err) or type(err).__name__},
             ) from err

@@ -33,6 +33,7 @@ async def async_probe_device(hass: HomeAssistant, address: str) -> dict[str, boo
             BleakClientWithServiceCache,
             ble_device,
             normalized,
+            max_attempts=2,
             use_services_cache=True,
         )
         try:

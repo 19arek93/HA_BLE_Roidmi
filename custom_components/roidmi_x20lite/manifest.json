@@ -1,7 +1,7 @@
 {
   "domain": "roidmi_x20lite",
   "name": "Roidmi X20 Lite",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "bluetooth": [
     {
       "connectable": true,

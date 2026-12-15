@@ -7,6 +7,14 @@ and this project follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.0.1] - 2026-12-15
+
+### Fixed
+
+- Added the integration brand icon (`brand/icon.png`, 256×256 PNG) so the
+  Roidmi Cordless Vacuum integration shows the vacuum image instead of the
+  "icon not available" placeholder in Home Assistant.
+
 ## [1.0.0] - 2026-12-15
 
 ### Changed
@@ -203,7 +211,8 @@ and this project follows [Semantic Versioning](https://semver.org/).
 - Lovelace dashboard example and Polish/English UI translations.
 - HACS metadata, MIT license and protocol unit tests.
 
-[Unreleased]: https://github.com/19arek93/ha-roidmi-cordless-vacuum/compare/v1.0.0...HEAD
+[Unreleased]: https://github.com/19arek93/ha-roidmi-cordless-vacuum/compare/v1.0.1...HEAD
+[1.0.1]: https://github.com/19arek93/ha-roidmi-cordless-vacuum/compare/v1.0.0...v1.0.1
 [1.0.0]: https://github.com/19arek93/ha-roidmi-cordless-vacuum/compare/v0.8.0...v1.0.0
 [0.8.0]: https://github.com/19arek93/ha-roidmi-cordless-vacuum/compare/v0.7.1...v0.8.0
 [0.7.1]: https://github.com/19arek93/ha-roidmi-cordless-vacuum/compare/v0.7.0...v0.7.1

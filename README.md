@@ -308,6 +308,8 @@ Release so HACS can detect updates.
   rename to `ha-roidmi-cordless-vacuum`; removed model-specific defaults;
   compatibility matrix and model-report guide; card type/domain renamed and
   custom vacuum photo option added.
+- `1.0.1` — integration brand icon (`brand/icon.png`) shown in Home Assistant
+  instead of the missing-icon placeholder.
 
 ## Diagnostic tools
 

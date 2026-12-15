@@ -157,6 +157,11 @@ vendor app.
     `/local/<file>` in the card editor or `image:` in YAML, and confirm the
     card uses it; clear the field and confirm it returns to the bundled photo.
     An invalid path may hide the photo without breaking the rest of the card.
+13. **Integration icon**: after restarting Home Assistant (and hard-refreshing
+    the browser if needed), confirm the **Roidmi Cordless Vacuum** integration
+    tile shows the vacuum image from `brand/icon.png` instead of "icon not
+    available". HA caches brand images for a while; a restart is required after
+    installing the release that adds the `brand/` folder.
 
 ## Reporting results
 

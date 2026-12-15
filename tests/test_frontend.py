@@ -12,6 +12,7 @@ COMPONENT_DIR = ROOT / "custom_components" / "roidmi_cordless_vacuum"
 FRONTEND_DIR = COMPONENT_DIR / "frontend"
 CARD_JS = FRONTEND_DIR / "ha-roidmi-cordless-vacuum-card.js"
 CARD_IMAGE = FRONTEND_DIR / "vacuum.webp"
+BRAND_ICON = COMPONENT_DIR / "brand" / "icon.png"
 
 
 class FrontendCardTests(unittest.TestCase):
@@ -21,6 +22,14 @@ class FrontendCardTests(unittest.TestCase):
         self.assertTrue(CARD_JS.is_file())
         self.assertTrue(CARD_IMAGE.is_file())
         self.assertGreater(CARD_IMAGE.stat().st_size, 1000)
+
+    def test_brand_icon_is_valid_png(self) -> None:
+        self.assertTrue(BRAND_ICON.is_file())
+        data = BRAND_ICON.read_bytes()
+        self.assertEqual(data[:8], b"\x89PNG\r\n\x1a\n")
+        width = int.from_bytes(data[16:20], "big")
+        height = int.from_bytes(data[20:24], "big")
+        self.assertEqual((width, height), (256, 256))
 
     def test_card_version_matches_manifest(self) -> None:
         manifest = json.loads((COMPONENT_DIR / "manifest.json").read_text(encoding="utf-8"))

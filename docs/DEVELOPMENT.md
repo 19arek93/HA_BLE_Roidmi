@@ -20,6 +20,7 @@ custom_components/roidmi_cordless_vacuum/
   select.py            default low-speed power selector
   number.py            polling-interval configuration entities
   frontend/            bundled Lovelace card (vanilla ES module) and default photo
+  brand/icon.png       256x256 PNG integration/brand icon shown by Home Assistant
   translations/        English and Polish UI strings
 examples/custom-card.yaml  bundled card example
 examples/dashboard.yaml    built-in Lovelace cards example

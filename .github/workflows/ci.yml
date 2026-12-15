@@ -30,7 +30,7 @@ jobs:
           node-version: "20"
 
       - name: Check frontend card syntax
-        run: node --check custom_components/roidmi_x20lite/frontend/roidmi-x20lite-card.js
+        run: node --check custom_components/roidmi_cordless_vacuum/frontend/ha-roidmi-cordless-vacuum-card.js
 
       - name: Run privacy check
         run: python tools/check_privacy.py

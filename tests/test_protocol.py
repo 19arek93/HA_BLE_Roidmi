@@ -1,4 +1,4 @@
-"""Tests for the Roidmi X20 Lite frame decoder using captured frames."""
+"""Tests for the Roidmi cordless vacuum frame decoder using captured frames."""
 
 from __future__ import annotations
 
@@ -10,7 +10,7 @@ from pathlib import Path
 _PROTOCOL_PATH = (
     Path(__file__).resolve().parents[1]
     / "custom_components"
-    / "roidmi_x20lite"
+    / "roidmi_cordless_vacuum"
     / "protocol.py"
 )
 _spec = importlib.util.spec_from_file_location("roidmi_protocol_under_test", _PROTOCOL_PATH)
@@ -25,7 +25,7 @@ verify_frame = _protocol.verify_frame
 
 
 class RoidmiProtocolTests(unittest.TestCase):
-    """Test parsing of frames captured from a real X20 Lite."""
+    """Test parsing of frames captured from a real tested Roidmi vacuum."""
 
     def test_checksums(self) -> None:
         self.assertTrue(verify_frame(bytes.fromhex("42 0c c0 00 00 00 01 14")))

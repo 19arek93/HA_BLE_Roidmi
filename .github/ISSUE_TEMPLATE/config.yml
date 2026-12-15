@@ -1,8 +1,14 @@
 blank_issues_enabled: false
 contact_links:
   - name: Documentation
-    url: https://github.com/19arek93/HA_BLE_Roidmi#readme
-    about: Read the installation, entity and limitation documentation first.
+    url: https://github.com/19arek93/ha-roidmi-cordless-vacuum#readme
+    about: Read the installation, card, compatibility and limitation documentation first.
+  - name: Compatibility and model reports
+    url: https://github.com/19arek93/ha-roidmi-cordless-vacuum/blob/main/docs/COMPATIBILITY.md
+    about: Check tested/untested models and how to collect and sanitize data for a new model report.
+  - name: Adding the card to a dashboard
+    url: https://github.com/19arek93/ha-roidmi-cordless-vacuum#home-assistant-card
+    about: Steps to add the bundled Roidmi Vacuum card, including how to use your own vacuum photo.
   - name: Protocol notes
-    url: https://github.com/19arek93/HA_BLE_Roidmi/blob/main/docs/PROTOCOL.md
-    about: Technical details about the reverse-engineered BLE protocol.
+    url: https://github.com/19arek93/ha-roidmi-cordless-vacuum/blob/main/docs/PROTOCOL.md
+    about: Technical details about the reverse-engineered Roidmi cleaner BLE protocol.

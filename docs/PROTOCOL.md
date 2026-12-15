@@ -1,17 +1,23 @@
-# Roidmi X20 Lite BLE protocol
+# Roidmi cleaner BLE protocol (cordless vacuums)
 
-This document records everything known about the Bluetooth LE protocol of the
-Roidmi X20 Lite cordless vacuum. It is based on live captures from a unit with
-firmware `V0.0.6` / MCU `V0.1.3`, plus the public Roidmi cleaner family code
-listed in [Sources](#sources).
+This document records the Bluetooth LE protocol used by Roidmi and some Xiaomi
+cordless vacuums that expose the Roidmi cleaner service `0xFFD0` (`FFD1`–`FFD8`).
+It is based on live captures from a tested Roidmi X20 Lite unit with firmware
+`V0.0.6` / MCU `V0.1.3`, plus the public Roidmi cleaner family code listed in
+[Sources](#sources). Model names, frames and behavior below describe that tested
+unit unless marked otherwise; other models are tracked in
+[docs/COMPATIBILITY.md](COMPATIBILITY.md) and may differ.
 
 The information is provided as-is. The vendor never published this protocol.
 Values that were not confirmed on hardware are explicitly marked as unverified.
+To report protocol behavior for another model, follow the
+[model report guide](COMPATIBILITY.md#how-to-report-a-new-model-or-a-bug).
 
 ## Device identification
 
-The vacuum advertises as **`ROIDMI NEX Vacuum`** and exposes two vendor
-services:
+The tested X20 Lite advertises as **`ROIDMI NEX Vacuum`** and exposes two
+vendor services (other models may use a different advertised name but the same
+`0xFFD0` service):
 
 - `0000ffd0-0000-1000-8000-00805f9b34fb` — the Roidmi cleaner service used by
   this integration.

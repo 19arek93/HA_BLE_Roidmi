@@ -1,41 +1,41 @@
-# Built-in-card dashboard example for the Roidmi X20 Lite integration.
+# Built-in-card dashboard example for the Roidmi Cordless Vacuum integration.
 # The integration also ships a custom card; add it from the card picker:
-# Add card -> Roidmi Vacuum (see examples/custom-card.yaml).
-# Entity IDs may differ depending on the device name in Home Assistant.
+# Add card -> By card -> Roidmi Vacuum (see examples/custom-card.yaml).
+# Entity IDs depend on the device name in Home Assistant; adjust as needed.
 type: vertical-stack
 cards:
   - type: entities
-    title: Roidmi X20 Lite
+    title: Roidmi Vacuum
     state_color: true
     entities:
-      - entity: sensor.roidmi_x20_lite_battery
+      - entity: sensor.roidmi_vacuum_battery
         name: Battery (estimated)
-      - entity: sensor.roidmi_x20_lite_battery_voltage
+      - entity: sensor.roidmi_vacuum_battery_voltage
         name: Voltage
-      - entity: binary_sensor.roidmi_x20_lite_charging
+      - entity: binary_sensor.roidmi_vacuum_charging
         name: Charging
-      - entity: sensor.roidmi_x20_lite_state
+      - entity: sensor.roidmi_vacuum_state
         name: State
-      - entity: sensor.roidmi_x20_lite_filter_remaining
+      - entity: sensor.roidmi_vacuum_filter_remaining
         name: Filter remaining
-      - entity: sensor.roidmi_x20_lite_error
+      - entity: sensor.roidmi_vacuum_error
         name: Error
-      - entity: select.roidmi_x20_lite_low_speed_power
+      - entity: select.roidmi_vacuum_low_speed_power
         name: Power
-      - entity: button.roidmi_x20_lite_reset_filter
+      - entity: button.roidmi_vacuum_reset_filter
         name: Reset filter
-      - entity: button.roidmi_x20_lite_refresh_now
+      - entity: button.roidmi_vacuum_refresh_now
         name: Refresh now
-      - entity: number.roidmi_x20_lite_interval_not_charging
+      - entity: number.roidmi_vacuum_interval_not_charging
         name: Poll when not charging
-      - entity: number.roidmi_x20_lite_interval_charging
+      - entity: number.roidmi_vacuum_interval_charging
         name: Poll when charging
-      - entity: number.roidmi_x20_lite_interval_working
+      - entity: number.roidmi_vacuum_interval_working
         name: Poll when working
-      - entity: number.roidmi_x20_lite_interval_unavailable
+      - entity: number.roidmi_vacuum_interval_unavailable
         name: Poll when unavailable
   - type: gauge
-    entity: sensor.roidmi_x20_lite_battery
+    entity: sensor.roidmi_vacuum_battery
     name: Battery
     unit: "%"
     min: 0

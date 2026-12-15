@@ -3,7 +3,7 @@
     "flow": {
       "user": {
         "title": "Select Bluetooth device",
-        "description": "Choose the device to test for Roidmi protocol support. Known compatible Roidmi devices are sorted at the top and marked with ✅; untested models may work only partially.",
+        "description": "Choose the device to test for Roidmi protocol support. Devices advertising the Roidmi cleaner service 0xFFD0 are sorted at the top and marked with ✅; untested models may work only partially.",
         "data": {
           "address": "Bluetooth device"
         }
@@ -19,8 +19,8 @@
     },
     "abort": {
       "already_configured": "Device is already configured.",
-      "not_supported": "This Bluetooth device is not a supported Roidmi vacuum.",
-      "no_devices_found": "No supported Roidmi vacuum was found. Make sure it is awake or charging and in range of a Bluetooth adapter or proxy."
+      "not_supported": "This Bluetooth device is not a supported Roidmi / Xiaomi cordless vacuum.",
+      "no_devices_found": "No supported Roidmi / Xiaomi cordless vacuum was found. Make sure it is awake or charging and in range of a Bluetooth adapter or proxy."
     },
     "error": {
       "cannot_connect": "Could not connect to the device to test it.",
@@ -30,7 +30,7 @@
   "options": {
     "step": {
       "init": {
-        "title": "Roidmi X20 Lite options",
+        "title": "Roidmi Cordless Vacuum options",
         "description": "Choose polling intervals in minutes (1–360).",
         "data": {
           "interval_not_charging": "Poll when not charging",

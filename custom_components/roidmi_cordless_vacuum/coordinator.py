@@ -1,4 +1,4 @@
-"""Bluetooth polling coordinator for the Roidmi X20 Lite."""
+"""Bluetooth polling coordinator for Roidmi / Xiaomi cordless vacuums."""
 
 from __future__ import annotations
 
@@ -81,7 +81,7 @@ class RoidmiCoordinator(DataUpdateCoordinator[RoidmiData]):
             hass,
             _LOGGER,
             config_entry=config_entry,
-            name="Roidmi X20 Lite",
+            name="Roidmi Cordless Vacuum",
             update_interval=self._not_charging_interval,
             always_update=False,
         )

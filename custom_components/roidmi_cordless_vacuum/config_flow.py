@@ -1,4 +1,4 @@
-"""Config flow for the Roidmi X20 Lite integration."""
+"""Config flow for the Roidmi / Xiaomi cordless vacuum integration."""
 
 from __future__ import annotations
 
@@ -35,6 +35,7 @@ from .const import (
     CONF_INTERVAL_NOT_CHARGING,
     CONF_INTERVAL_UNAVAILABLE,
     CONF_INTERVAL_WORKING,
+    CONF_MANUFACTURER,
     CONF_MODEL,
     CONF_SUPPORTED_CHARACTERISTICS,
     DEFAULT_INTERVAL_CHARGING_MINUTES,
@@ -42,11 +43,10 @@ from .const import (
     DEFAULT_INTERVAL_UNAVAILABLE_MINUTES,
     DEFAULT_INTERVAL_WORKING_MINUTES,
     DEFAULT_NAME,
-    DEVICE_NAME_PREFIX,
     DOMAIN,
+    MANUFACTURER,
     MAX_INTERVAL_MINUTES,
     MIN_INTERVAL_MINUTES,
-    MODEL,
     SERVICE_UUID,
 )
 from .probe import async_probe_device
@@ -80,15 +80,13 @@ def _advertises_service(discovery_info: BluetoothServiceInfoBleak) -> bool:
 
 
 def _is_known_compatible(discovery_info: BluetoothServiceInfoBleak) -> bool:
-    """Return True for known Roidmi devices advertising FFD0."""
-    return _advertises_service(discovery_info) and _device_name(discovery_info).upper().startswith(
-        DEVICE_NAME_PREFIX
-    )
+    """Return True for devices advertising the Roidmi cleaner service."""
+    return _advertises_service(discovery_info)
 
 
-def _is_tested_model(name: str) -> bool:
-    """Return True for the tested X20 Lite / ROIDMI NEX Vacuum name."""
-    return name.strip().upper() == "ROIDMI NEX VACUUM"
+def _device_manufacturer(name: str) -> str:
+    """Return a best-effort manufacturer label from the advertised name."""
+    return "Xiaomi" if "XIAOMI" in name.upper() else MANUFACTURER
 
 
 INTERVAL_SELECTOR = NumberSelector(
@@ -103,7 +101,7 @@ INTERVAL_SELECTOR = NumberSelector(
 
 
 class RoidmiOptionsFlow(OptionsFlow):
-    """Handle options for the Roidmi X20 Lite integration."""
+    """Handle options for the Roidmi / Xiaomi cordless vacuum integration."""
 
     async def async_step_init(
         self, user_input: dict[str, Any] | None = None
@@ -158,7 +156,7 @@ class RoidmiOptionsFlow(OptionsFlow):
 
 
 class RoidmiConfigFlow(ConfigFlow, domain=DOMAIN):
-    """Handle a config flow for Roidmi X20 Lite and untested Roidmi devices."""
+    """Handle a config flow for Roidmi / Xiaomi cordless vacuums."""
 
     VERSION = 1
 
@@ -178,7 +176,10 @@ class RoidmiConfigFlow(ConfigFlow, domain=DOMAIN):
     def _select_device(self, discovery_info: BluetoothServiceInfoBleak) -> None:
         """Store the device selected for the next flow step."""
         self._discovery_info = discovery_info
-        self._selected_name = _device_name(discovery_info) or DEFAULT_NAME
+        name = _device_name(discovery_info) or DEFAULT_NAME
+        if name.upper() == discovery_info.address.upper():
+            name = DEFAULT_NAME
+        self._selected_name = name
 
     def _show_confirm(
         self, errors: dict[str, str] | None = None
@@ -315,13 +316,13 @@ class RoidmiConfigFlow(ConfigFlow, domain=DOMAIN):
             address = self._discovery_info.address.upper()
             name = self._selected_name
             supported = [key for key, ok in self._probe_results.items() if ok]
-            model = MODEL if _is_tested_model(name) else (name or "Unknown")
             return self.async_create_entry(
                 title=name,
                 data={
                     CONF_ADDRESS: address,
                     CONF_DEVICE_NAME: name,
-                    CONF_MODEL: model,
+                    CONF_MANUFACTURER: _device_manufacturer(name),
+                    CONF_MODEL: name or "Unknown model",
                     CONF_SUPPORTED_CHARACTERISTICS: supported,
                 },
             )

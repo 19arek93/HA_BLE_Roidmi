@@ -1,4 +1,4 @@
-"""Read-only live decoder for the Roidmi X20 Lite.
+"""Read-only live decoder for Roidmi / Xiaomi cordless vacuums.
 
 Connects, reads FFD1-FFD6, subscribes to notifications and prints decoded
 changes. Never writes to the vacuum.

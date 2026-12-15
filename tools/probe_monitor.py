@@ -1,4 +1,4 @@
-"""Repeated read-only snapshots of the Roidmi X20 Lite (survives its idle disconnect)."""
+"""Repeated read-only snapshots of a Roidmi / Xiaomi cordless vacuum."""
 from __future__ import annotations
 
 import argparse

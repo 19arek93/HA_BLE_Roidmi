@@ -1,9 +1,10 @@
-"""Protocol decoder for the Roidmi X20 Lite (ROIDMI NEX Vacuum).
+"""Protocol decoder for Roidmi / Xiaomi cordless vacuums using service FFD0.
 
-All knowledge about the BLE frames comes from live captures of a Roidmi X20
-Lite (firmware V0.0.6, MCU V0.1.3) and the publicly documented Roidmi cleaner
+The frames and behavior were verified on a tested Roidmi unit (BLE firmware
+V0.0.6, MCU V0.1.3) and are based on the publicly documented Roidmi cleaner
 family protocol (devbis/ble2mqtt, MIT; Xiaomi Home plugin roidmi.cleaner.v382
-used as reference only).
+used as reference only). Other models may differ and are tracked in
+docs/COMPATIBILITY.md.
 """
 
 from __future__ import annotations
@@ -47,10 +48,10 @@ ERROR_NAMES = {
 FILTER_MAX_SECONDS = 36000
 
 # Estimated 8S Li-ion pack voltage -> state of charge (%).
-# The X20 Lite does not report a usable state-of-charge byte (FFD1 byte 3 is
-# always 0x00), so the percentage is estimated from the pack voltage.  The
+# The tested unit does not report a usable state-of-charge byte (FFD1 byte 3
+# was always 0x00), so the percentage is estimated from the pack voltage. The
 # curve is empirical, based on the public Gadgetbridge Roidmi F8 curve and
-# adjusted for the X20 Lite full-charge voltage observed around 33.6 V.
+# adjusted for the full-charge voltage observed on the tested unit (~33.6 V).
 # It is an estimate, not a measurement - especially under motor load.
 BATTERY_CURVE: tuple[tuple[float, float], ...] = (
     (28.58, 0.0),
@@ -103,7 +104,7 @@ def error_name(code: int | None) -> str | None:
 
 @dataclass
 class RoidmiData:
-    """Decoded state of one Roidmi X20 Lite vacuum cleaner."""
+    """Decoded state of one Roidmi-family cordless vacuum cleaner."""
 
     voltage_raw: int | None = None
     raw_battery_percent: int | None = None
@@ -113,7 +114,7 @@ class RoidmiData:
     numeric_display_type: int | None = None
     low_speed_power: int | None = None
     # Raw counter from FFD3 bytes 1..3. The vendor code calls this
-    # "deviceTotalUseSeconds", but on the X20 Lite it advances roughly one
+    # "deviceTotalUseSeconds", but on the tested unit it advanced roughly one
     # unit per three seconds of motor run, so it is kept as a raw counter.
     total_use_counter: int | None = None
     total_clean_seconds: int | None = None

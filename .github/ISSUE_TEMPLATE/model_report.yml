@@ -1,0 +1,114 @@
+name: Device compatibility report
+description: Report a new, partially working or unsupported Roidmi / Xiaomi cordless vacuum model
+title: "[Model]: "
+labels: ["compatibility"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for helping improve model support. Please read
+        `docs/COMPATIBILITY.md` before posting, especially the steps for
+        enabling debug logging and removing MAC addresses and personal data.
+        Never post raw logs with real addresses or tokens.
+
+  - type: input
+    id: model
+    attributes:
+      label: Brand and model
+      description: Exact model from the label or vendor app (for example Roidmi X20, Xiaomi ...).
+      placeholder: "Brand / model"
+    validations:
+      required: true
+
+  - type: input
+    id: ble_name
+    attributes:
+      label: Advertised Bluetooth name
+      description: Name shown by Home Assistant when scanning Bluetooth.
+      placeholder: "ROIDMI ... or Xiaomi ..."
+    validations:
+      required: true
+
+  - type: input
+    id: firmware
+    attributes:
+      label: Firmware / MCU version
+      description: From the Firmware diagnostic entity attributes or the vendor app, if available.
+      placeholder: "BLE V... / MCU V..."
+
+  - type: input
+    id: integration_version
+    attributes:
+      label: Integration version
+      description: Version shown in HACS or manifest.json.
+      placeholder: "1.0.0"
+    validations:
+      required: true
+
+  - type: input
+    id: ha_version
+    attributes:
+      label: Home Assistant version
+      placeholder: "2026.12.0"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: bluetooth_source
+    attributes:
+      label: Bluetooth source
+      options:
+        - Local Bluetooth adapter
+        - ESPHome Bluetooth proxy
+        - Both / not sure
+    validations:
+      required: true
+
+  - type: dropdown
+    id: status
+    attributes:
+      label: Compatibility status
+      options:
+        - Works fully
+        - Partially works (some entities or commands missing)
+        - Connects/probe returns frames but entities stay unknown/unavailable
+        - Not detected or setup fails
+    validations:
+      required: true
+
+  - type: textarea
+    id: probe_results
+    attributes:
+      label: Probe / compatibility results
+      description: Value or attributes of the Compatibility diagnostic entity, or the setup probe results (FFD1–FFD6).
+      placeholder: "FFD1: OK, FFD2: OK, ..."
+      render: text
+
+  - type: textarea
+    id: behavior
+    attributes:
+      label: What works and what does not
+      description: List working/unavailable entities, controls tested and expected vs actual behavior. Do not test risky commands unless intentional.
+    validations:
+      required: true
+
+  - type: textarea
+    id: log
+    attributes:
+      label: Sanitized debug log excerpt
+      description: Enable debug logging, reproduce once, then paste only relevant lines after replacing MAC addresses and removing personal data.
+      render: text
+    validations:
+      required: true
+
+  - type: checkboxes
+    id: checklist
+    attributes:
+      label: Checklist
+      options:
+        - label: I read docs/COMPATIBILITY.md and checked existing issues first.
+          required: true
+        - label: I removed MAC addresses, tokens, local paths and personal data from logs.
+          required: true
+        - label: I did not include APK/XAPK files, vendor code or raw captures with real addresses.
+          required: true

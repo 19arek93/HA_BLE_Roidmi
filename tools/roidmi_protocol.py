@@ -1,6 +1,6 @@
 """Roidmi cleaner BLE frame decoding (read-only helpers).
 
-Frame layout observed on ROIDMI NEX Vacuum (X20 Lite, fw V0.0.6):
+Frame layout observed on a tested Roidmi X20 Lite / ROIDMI NEX Vacuum (fw V0.0.6):
   data bytes followed by a 16-bit big-endian checksum:
     checksum = (len(frame) - 2) + sum(data bytes)
 """

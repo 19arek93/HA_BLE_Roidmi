@@ -1,15 +1,16 @@
-"""Constants for the Roidmi X20 Lite integration."""
+"""Constants for the Roidmi / Xiaomi cordless vacuum integration."""
 
 from __future__ import annotations
 
-DOMAIN = "roidmi_x20lite"
+DOMAIN = "roidmi_cordless_vacuum"
 MANUFACTURER = "Roidmi"
-MODEL = "X20 Lite"
-DEFAULT_NAME = "Roidmi X20 Lite"
+MODEL = "Cordless Vacuum"
+DEFAULT_NAME = "Roidmi Vacuum"
 
 CONF_ADDRESS = "address"
 CONF_DEVICE_NAME = "device_name"
 CONF_MODEL = "model"
+CONF_MANUFACTURER = "manufacturer"
 CONF_SUPPORTED_CHARACTERISTICS = "supported_characteristics"
 CONF_INTERVAL_NOT_CHARGING = "interval_not_charging"
 CONF_INTERVAL_CHARGING = "interval_charging"
@@ -44,5 +45,3 @@ READ_CHARACTERISTICS: dict[str, str] = {
 # FFD2 command frames (write without response)
 CMD_RESET_FILTER = bytes([0xA2, 0x52])
 CMD_SET_LOW_SPEED_PREFIX = bytes([0xA2, 0x51])
-
-DEVICE_NAME_PREFIX = "ROIDMI"

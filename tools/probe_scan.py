@@ -1,4 +1,4 @@
-"""Passive BLE scan used to locate the Roidmi X20 Lite.
+"""Passive BLE scan used to locate Roidmi / Xiaomi cordless vacuums.
 
 Read-only: this script never connects to or writes to any device.
 """

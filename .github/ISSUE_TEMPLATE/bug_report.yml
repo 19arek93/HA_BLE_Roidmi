@@ -1,20 +1,22 @@
 name: Bug report
-description: Report a problem with the Roidmi X20 Lite integration
+description: Report a problem with the Roidmi Cordless Vacuum integration
 title: "[Bug]: "
 labels: ["bug"]
 body:
   - type: markdown
     attributes:
       value: |
-        Thanks for taking the time to report a problem. Please remove MAC
-        addresses and other personal data from logs before posting.
+        Thanks for taking the time to report a problem. For a new or untested
+        model, use the Device compatibility report template and follow
+        docs/COMPATIBILITY.md instead. Please remove MAC addresses and other
+        personal data from logs before posting.
 
   - type: input
     id: integration_version
     attributes:
       label: Integration version
       description: Version shown in HACS or in manifest.json
-      placeholder: "0.8.0"
+      placeholder: "1.0.0"
     validations:
       required: true
 
@@ -43,6 +45,12 @@ body:
         - Other / not sure
     validations:
       required: true
+
+  - type: input
+    id: model
+    attributes:
+      label: Vacuum brand and model / advertised BLE name
+      placeholder: "Roidmi ... / ROIDMI ... or Xiaomi ..."
 
   - type: textarea
     id: description

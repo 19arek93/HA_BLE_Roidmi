@@ -9,9 +9,9 @@ The integration follows [Semantic Versioning](https://semver.org/):
 
 | Change | Bump | Example |
 |---|---|---|
-| bug fix, documentation, translation, typo | patch | `0.8.0` -> `0.8.1` |
-| new feature, new entity, new command, new card UI | minor | `0.8.0` -> `0.9.0` |
-| breaking change or major redesign | major | `0.8.0` -> `1.0.0` |
+| bug fix, documentation, translation, typo | patch | `1.0.0` -> `1.0.1` |
+| new feature, new entity, new command, new card UI | minor | `1.0.0` -> `1.1.0` |
+| breaking change or major redesign | major | `1.0.0` -> `2.0.0` |
 
 A new project starts at `0.1.0`. Every release needs a 2–5 line summary that
 describes what changed and why. The summary is used in three places:
@@ -20,8 +20,8 @@ describes what changed and why. The summary is used in three places:
 2. the release commit message (`vX.Y.Z: short description`);
 3. `CHANGELOG.md`.
 
-The version in `custom_components/roidmi_x20lite/manifest.json` must match the
-Git tag and GitHub Release.
+The version in `custom_components/roidmi_cordless_vacuum/manifest.json` must
+match the Git tag and GitHub Release.
 
 ## Before releasing
 
@@ -30,14 +30,16 @@ Run from the repository root:
 ```powershell
 .\.venv\Scripts\python.exe -m unittest discover -s tests -v
 .\.venv\Scripts\ruff.exe check .
-node --check custom_components/roidmi_x20lite/frontend/roidmi-x20lite-card.js
+node --check custom_components/roidmi_cordless_vacuum/frontend/ha-roidmi-cordless-vacuum-card.js
 .\.venv\Scripts\python.exe tools/check_privacy.py
 ```
 
 Checklist:
 
 - [ ] Unit tests, Ruff and the frontend syntax check pass.
-- [ ] `CARD_VERSION` in `frontend/roidmi-x20lite-card.js` matches `manifest.json`.
+- [ ] `CARD_VERSION` in `frontend/ha-roidmi-cordless-vacuum-card.js` matches `manifest.json`.
+- [ ] `docs/COMPATIBILITY.md` is updated when a model is newly tested or a
+      report changes its status.
 - [ ] The change was verified on real hardware, or the PR states that it was not.
 - [ ] `docs/PROTOCOL.md` and `docs/TESTING.md` are updated if behavior changed.
 - [ ] `manifest.json` version is bumped.
@@ -57,8 +59,8 @@ Checklist:
 
 ```powershell
 git add .
-git commit -m "v0.8.1: short description of the change"
-git tag -a v0.8.1 -m "v0.8.1: short description of the change"
+git commit -m "v1.0.1: short description of the change"
+git tag -a v1.0.1 -m "v1.0.1: short description of the change"
 git push origin main --follow-tags
 ```
 
@@ -70,10 +72,10 @@ git push origin main --follow-tags
 With the GitHub CLI:
 
 ```powershell
-gh release create v0.8.1 --title "v0.8.1" --notes @release-notes.md
+gh release create v1.0.1 --title "v1.0.1" --notes @release-notes.md
 ```
 
-Or in the GitHub UI: **Releases → Draft a new release → choose tag `v0.8.1` →
+Or in the GitHub UI: **Releases → Draft a new release → choose tag `v1.0.1` →
 paste the release notes → Publish release**.
 
 ### Release notes template
@@ -105,15 +107,19 @@ Examples from the existing history:
 - **v0.8.0** — card renamed to Roidmi Vacuum with photo thumbnails; filter
   reset and Refresh now moved to small icon buttons inline with FILTR and the
   device name.
+- **v1.0.0** — generic Roidmi / Xiaomi cordless vacuum integration and
+  repository rename to `ha-roidmi-cordless-vacuum`; removed model-specific
+  defaults; added compatibility matrix, model-report guide and custom card
+  photo; breaking domain/card type rename with migration notes.
 
 ## HACS distribution
 
 ### Custom repository (current)
 
-Users add `https://github.com/19arek93/HA_BLE_Roidmi` in HACS as a **Custom
-repository → Integration**. HACS downloads the latest GitHub Release and
-installs `custom_components/roidmi_x20lite`, including the bundled Lovelace
-card; no separate frontend plugin installation is needed.
+Users add `https://github.com/19arek93/ha-roidmi-cordless-vacuum` in HACS as a
+**Custom repository → Integration**. HACS downloads the latest GitHub Release
+and installs `custom_components/roidmi_cordless_vacuum`, including the bundled
+Lovelace card; no separate frontend plugin installation is needed.
 
 ### HACS default repository (optional later)
 
@@ -121,7 +127,8 @@ To include the integration in HACS default repositories:
 
 1. Publish at least one GitHub Release and keep the repository public.
 2. Add a short repository description and topics such as `home-assistant`,
-   `hacs`, `integration`, `roidmi`, `x20-lite`, `bluetooth`, `vacuum`.
+   `hacs`, `integration`, `roidmi`, `xiaomi`, `cordless-vacuum`, `bluetooth`,
+   `vacuum`.
 3. Provide brand assets (icon/logo) and, if required by reviewers, an `info.md`
    with screenshots.
 4. Make sure the HACS validation checks pass (license, hacs.json, manifest,
@@ -137,12 +144,14 @@ The HACS validation action documentation is available at
 The protocol work can be shared with related open-source projects:
 
 - [`devbis/ble2mqtt`](https://github.com/devbis/ble2mqtt) — open an issue or PR
-  documenting the X20 Lite behavior: product ID 1108, FFD1 battery byte always
-  0, idle disconnect after ~4 s, filter-reset command, low-speed power write.
+  documenting the tested model behavior: product ID 1108, FFD1 battery byte
+  always 0, idle disconnect after ~4 s, filter-reset command, low-speed power
+  write.
 - [Gadgetbridge](https://codeberg.org/Freeyourgadget/Gadgetbridge) — the F8
-  device uses a different protocol (D1FF–DBFF and Xiaomi auth), so the X20 Lite
-  findings are reference material rather than a direct patch.
+  device uses a different protocol (D1FF–DBFF and Xiaomi auth), so the tested
+  Roidmi cleaner findings are reference material rather than a direct patch.
 - Home Assistant Core — a custom integration is the recommended first step for
-  a single vintage model. Core inclusion would require a PR to
-  `home-assistant/core` with tests, documentation, a code owner, and acceptance
-  by the maintainers; there is no separate "submit device data" form.
+  a protocol family that still depends on community model reports. Core
+  inclusion would require a PR to `home-assistant/core` with tests,
+  documentation, a code owner, and acceptance by the maintainers; there is no
+  separate "submit device data" form.

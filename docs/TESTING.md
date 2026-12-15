@@ -1,14 +1,15 @@
 # Testing and verification
 
-This page records what was actually verified on a real Roidmi X20 Lite and what
-is only inferred from the vendor protocol. Update it whenever new behavior is
-confirmed or a new firmware is tested.
+This page records what was actually verified on real hardware and what is only
+inferred from the vendor protocol. Update it whenever new behavior is confirmed
+or a new firmware/model is tested. The per-model summary lives in
+[docs/COMPATIBILITY.md](COMPATIBILITY.md).
 
 ## Test environment
 
 | Item | Value |
 |---|---|
-| Device | Roidmi X20 Lite (advertised as `ROIDMI NEX Vacuum`) |
+| Tested device | Roidmi X20 Lite (advertised as `ROIDMI NEX Vacuum`) |
 | BLE firmware | `V0.0.6` |
 | MCU firmware | `V0.1.3` |
 | UI version | empty / not present on this model |
@@ -17,13 +18,16 @@ confirmed or a new firmware is tested.
 
 The device address is intentionally not recorded in the repository. The MAC
 address observed during development is not needed to reproduce the tests.
+Other Roidmi/Xiaomi cordless models are currently untested; follow
+[the model report guide](COMPATIBILITY.md#how-to-report-a-new-model-or-a-bug)
+to contribute data.
 
 ## Automated tests
 
 ```powershell
 .\.venv\Scripts\python.exe -m unittest discover -s tests -v
 .\.venv\Scripts\ruff.exe check .
-node --check custom_components/roidmi_x20lite/frontend/roidmi-x20lite-card.js
+node --check custom_components/roidmi_cordless_vacuum/frontend/ha-roidmi-cordless-vacuum-card.js
 ```
 
 `tests/test_protocol.py` covers:
@@ -45,11 +49,12 @@ that `CARD_VERSION` matches `manifest.json`, and that the frontend module and
 static path are registered in the integration setup. CI also runs
 `node --check` on the card script. The card layout and interactions were
 verified in Chromium against a mocked Home Assistant state (normal, error,
-offline, narrow and dark variants, reset confirmation, busy state and polling
-section); verification inside a live Home Assistant instance is still listed in
-the manual checklist below.
+offline, narrow and dark variants, reset confirmation/cancel, busy states,
+polling section, 44 px thumbnail preview and custom image configuration);
+verification inside a live Home Assistant instance is still listed in the
+manual checklist below.
 
-## Hardware verification matrix
+## Hardware verification matrix (tested Roidmi X20 Lite)
 
 | Behavior | Status | Evidence / notes |
 |---|---|---|
@@ -59,10 +64,9 @@ the manual checklist below.
 | FFD3 counters and HEPA time | Verified | counters advance only while motor runs |
 | FFD4 firmware versions | Verified | `V0.1.3` / `V0.0.6` |
 | FFD6 error frame `OK` | Verified | `a6 51 51 51 51 00 01 f0` |
-| HEPA filter reset (`A2 52`) | Verified | HEPA 44545 s -> 0 s; filter 0% -> 100%; errors `OK`; integration now polls FFD3 and resends once if unconfirmed |
+| HEPA filter reset (`A2 52`) | Verified | HEPA 44545 s -> 0 s; filter 0% -> 100%; errors `OK`; integration polls FFD3 and resends once if unconfirmed |
 | Untested-device read-only compatibility probe | Implemented | Reads FFD1–FFD6 without writes and records supported characteristics; only the X20 Lite frames and direct BLE tools were tested, other models are untested |
 | BLE retry connector | Implemented | Connections use `bleak_retry_connector.establish_connection`; the `BleakClient.connect()` warning should disappear after updating |
-| Bundled Lovelace card | Implemented | Registered as `custom:roidmi-x20lite-card`; syntax checked in CI, layout and interactions checked against mocked Home Assistant data in Chromium; live Home Assistant verification is in the manual checklist |
 | Low-speed power 60–400 W (`A2 51`) | Verified readback | All 11 values in `docs/PROTOCOL.md` confirmed in valid FFD2 state frames; 4-byte and 5-byte commands both work |
 | Vacuum starts in the configured power | Not measured independently | FFD2 setting readback is verified; startup behavior was not bench-measured |
 | Idle BLE disconnect | Verified | dropped after ~2–4 s without activity |
@@ -75,6 +79,7 @@ the manual checklist below.
 | Display type / screen-light commands | Not applicable / untested | X20 Lite has no screen; FFD2 byte 3 = 0; FFD7 absent |
 | Other low-speed values (100–400 W) | Verified readback | Accepted and stored by firmware; vendor app UI only offers 60/80/100 W for default low speed; actual motor response not measured |
 | Firmware update / OTA | Not implemented | FFD5/FEF5/FFD8 out of scope |
+| Bundled Lovelace card | Implemented | Registered as `custom:ha-roidmi-cordless-vacuum-card`; syntax checked in CI, layout and interactions checked against mocked Home Assistant data in Chromium; live Home Assistant verification is in the manual checklist |
 
 ## Observed counter behavior
 
@@ -104,14 +109,16 @@ anything above it to 100%; treat values under load as approximate.
 
 ## Manual test checklist
 
-Use this checklist after changing the parser, coordinator, or testing a new
-firmware. Put the vacuum next to the development host and close any vendor app.
+Use this checklist after changing the parser, coordinator, card or testing a
+new firmware/model. Put the vacuum next to the development host and close any
+vendor app.
 
-1. **Scan**: `tools/probe_scan.py --duration 15` finds `ROIDMI NEX Vacuum` with
-   service `0xFFD0`.
-2. **GATT**: `tools/probe_gatt.py --listen 10` shows FFD1–FFD6 (and no FFD7/FFD8).
+1. **Scan**: `tools/probe_scan.py --duration 15` finds the device advertising
+   `0xFFD0`.
+2. **GATT**: `tools/probe_gatt.py --listen 10` shows `FFD1`–`FFD6` (and whether
+   optional `FFD7`/`FFD8` exist on this model).
 3. **Read**: `tools/probe_live.py --listen 5` decodes the current state and
-   prints versions `V0.1.3` / `V0.0.6`.
+   prints the firmware versions.
 4. **Charging**: plug in the charger; state changes to `charging` and voltage
    rises. Unplug; state returns to standby/working as appropriate.
 5. **Filter reset**: note HEPA used time; in HA press **Reset filter**; confirm
@@ -124,10 +131,11 @@ firmware. Put the vacuum next to the development host and close any vendor app.
 7. **Options**: open **Configure** and the device-page configuration entities;
    check that the four polling intervals default to 5/1/1/5 minutes, can be
    changed between 1 and 360 minutes, and stay synchronized in both places.
-8. **Untested device flow**: in **Add integration → Roidmi X20 Lite**, select a
-   discovered device manually; confirm the read-only probe reports
-   `FFD1–FFD6` results and that an unrelated Bluetooth device without valid
-   Roidmi frames is rejected.
+8. **Untested device flow**: in **Add integration → Roidmi Cordless Vacuum**,
+   select a discovered device manually; confirm the read-only probe reports
+   `FFD1`–`FFD6` results and that an unrelated Bluetooth device without valid
+   Roidmi frames is rejected. Devices advertising `0xFFD0` are sorted first and
+   marked `✅`.
 9. **Out of range**: move the vacuum away; entities become unavailable; confirm
    the unavailable retry interval is used, that the **Refresh now** button
    stays clickable, and that the error log contains a descriptive timeout/BLE
@@ -136,21 +144,31 @@ firmware. Put the vacuum next to the development host and close any vendor app.
 10. **Log check**: confirm no `BleakClient.connect() called without
     bleak-retry-connector` warning appears in the Home Assistant log.
 11. **Bundled card**: after restarting Home Assistant, open a dashboard and use
-    **Add card → Roidmi Vacuum**. Confirm the picker name and that its thumbnail
-    shows the vacuum photo. Pick the Battery sensor and save the card. Confirm
-    the photo, battery/voltage, state, filter and error are shown, the small
-    filter-reset icon is inline with **FILTR**, **Refresh now** is next to the
-    vacuum name and both show a busy state; **Reset filter** asks for
-    confirmation; **Refresh now** works while the vacuum is unavailable; the
-    polling section expands and edits the four intervals; the card fits a narrow
-    column and dark theme. Check both Polish and English UI languages.
+    **Add card → By card → Roidmi Vacuum**. Confirm the picker name and that
+    its thumbnail shows the vacuum photo. Pick the Battery sensor and save the
+    card. Confirm the photo, battery/voltage, state, filter and error are
+    shown, the small filter-reset icon is inline with **FILTR**, **Refresh now**
+    is next to the vacuum name and both show a busy state; **Reset filter**
+    asks for confirmation; **Refresh now** works while the vacuum is
+    unavailable; the polling section expands and edits the four intervals; the
+    card fits a narrow column and dark theme. Check both Polish and English UI
+    languages.
+12. **Card image**: upload a test photo to `config/www/`, set
+    `/local/<file>` in the card editor or `image:` in YAML, and confirm the
+    card uses it; clear the field and confirm it returns to the bundled photo.
+    An invalid path may hide the photo without breaking the rest of the card.
 
 ## Reporting results
 
-When reporting a new firmware or a regression, include:
+When reporting a new firmware, model or regression, follow
+[the model report guide](COMPATIBILITY.md#how-to-report-a-new-model-or-a-bug)
+and include:
 
 - firmware / MCU version from the FFD4 frame (or the Firmware sensor);
-- X20 Lite region/model variant if known;
+- exact model / region / variant if known;
+- probe results and which entities/commands work;
 - raw FFD1–FFD6 frames before and after the action (with MAC removed);
-- Home Assistant debug log lines if the failure is in HA;
+- sanitized Home Assistant debug log lines if the failure is in HA;
 - whether an ESPHome Bluetooth proxy or a local adapter was used.
+
+Do not paste real MAC addresses, tokens, local paths or other personal data.

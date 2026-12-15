@@ -1,13 +1,13 @@
 # Development guide
 
-This document explains how to work on the Roidmi X20 Lite Home Assistant
+This document explains how to work on the Roidmi Cordless Vacuum Home Assistant
 integration, run the protocol tools, and test changes safely.
 
 ## Repository layout
 
 ```text
-custom_components/roidmi_x20lite/
-  __init__.py          config entry setup/unload
+custom_components/roidmi_cordless_vacuum/
+  __init__.py          config entry setup/unload and card resource registration
   manifest.json        HACS/HA manifest (Bluetooth matcher lives here)
   config_flow.py       discovery, manual device selection, options and probe flow
   coordinator.py       short-lived BLE polling and write commands
@@ -19,14 +19,14 @@ custom_components/roidmi_x20lite/
   button.py            HEPA filter reset and Refresh now buttons
   select.py            default low-speed power selector
   number.py            polling-interval configuration entities
-  frontend/            bundled Lovelace card (vanilla ES module) and vacuum photo
+  frontend/            bundled Lovelace card (vanilla ES module) and default photo
   translations/        English and Polish UI strings
 examples/custom-card.yaml  bundled card example
 examples/dashboard.yaml    built-in Lovelace cards example
 tests/test_protocol.py     parser unit tests
 tests/test_frontend.py     frontend asset/version consistency tests
 tools/                 BLE investigation and maintenance scripts
-docs/                  protocol, development, testing, release docs
+docs/                  compatibility, protocol, development, testing, release docs
 ```
 
 ## Requirements
@@ -58,7 +58,7 @@ python3 -m venv .venv
 ```powershell
 .\.venv\Scripts\python.exe -m unittest discover -s tests -v
 .\.venv\Scripts\ruff.exe check .
-node --check custom_components/roidmi_x20lite/frontend/roidmi-x20lite-card.js
+node --check custom_components/roidmi_cordless_vacuum/frontend/ha-roidmi-cordless-vacuum-card.js
 ```
 
 On Linux/macOS use `.venv/bin/python` and `.venv/bin/ruff`.
@@ -68,12 +68,13 @@ adapter. They validate the frame checksum, state/counter parsing, filter reset
 frames, raw counter semantics, battery curve endpoints and command constants.
 `tests/test_frontend.py` additionally checks that the bundled card assets exist,
 that `CARD_VERSION` in the card script matches `manifest.json`, and that the
-frontend module is registered during integration setup.
+frontend module/static path are registered.
 
 ## BLE investigation tools
 
 All scripts are read-only by default. The two write tools require `--yes` and
-should only be used on hardware you own.
+should only be used on hardware you own. They use the Roidmi cleaner protocol
+and are useful for collecting data for new models.
 
 Set the device address once per shell. Use the Bluetooth MAC on Windows/Linux
 (for example `AA:BB:CC:DD:EE:FF`); do not commit your own MAC or logs.
@@ -89,8 +90,8 @@ $env:ROIDMI_ADDRESS = "AA:BB:CC:DD:EE:FF"
 ```
 
 Lists advertisements, names, service UUIDs and RSSI; writes `logs/scan_*.json`.
-Use `--all` to see weak or unnamed devices. The vacuum advertises as
-`ROIDMI NEX Vacuum` and exposes service `0xFFD0`.
+Use `--all` to see weak or unnamed devices. Candidate devices advertise the
+Roidmi cleaner service `0xFFD0`; the advertised name varies by model.
 
 ### GATT dump
 
@@ -99,8 +100,8 @@ Use `--all` to see weak or unnamed devices. The vacuum advertises as
 ```
 
 Connects, prints the full GATT tree, reads every readable characteristic, and
-subscribes to notifications. This is the quickest way to confirm a new firmware
-still exposes `FFD1`–`FFD6`.
+subscribes to notifications. This is the quickest way to confirm whether a
+model exposes `FFD1`–`FFD6` (and optional `FFD7`/`FFD8`).
 
 ### Live decoder
 
@@ -119,7 +120,7 @@ to compare device behavior with the Home Assistant entities.
 .\.venv\Scripts\python.exe tools\probe_conn.py notifyall --duration 20
 ```
 
-These help reproduce and document the vacuum's idle disconnect behavior.
+These help reproduce and document the idle disconnect behavior.
 
 ### Repeated snapshots and charging log
 
@@ -155,21 +156,41 @@ when validating a new firmware's handling of `A2 51 HH LL`.
 
 `tools/roidmi_protocol.py` is a copy of the parser used for scripts and manual
 experiments. The integration uses
-`custom_components/roidmi_x20lite/protocol.py`. If you change frame parsing,
-update both copies and add a test.
+`custom_components/roidmi_cordless_vacuum/protocol.py`. If you change frame
+parsing, update both copies and add a test.
+
+## Model support and compatibility reports
+
+- The integration is model-agnostic: it stores the advertised Bluetooth name as
+  the model, does not special-case a model name, and accepts any device that
+  returns valid Roidmi frames during the read-only probe. The user can rename
+  the device/entities in Home Assistant.
+- `docs/COMPATIBILITY.md` is the source of truth for tested, partially tested,
+  untested and unsupported models. Every new model report should update its
+  matrix when the result is confirmed.
+- New model support starts from a report following
+  `docs/COMPATIBILITY.md#how-to-report-a-new-model-or-a-bug`: model name,
+  advertised name, firmware/MCU, probe results (`FFD1`–`FFD6`), behavior and a
+  sanitized debug log. Only after reviewing that evidence should a protocol or
+  parser change be made.
+- Treat observations from the X20 Lite as tested evidence for that model, not
+  as guaranteed behavior for every Roidmi/Xiaomi vacuum. Document model-specific
+  differences in the compatibility matrix and, when needed, make optional
+  characteristics/commands tolerant (missing `FFD1`–`FFD6` frames should leave
+  the related entities unknown rather than fail the whole setup).
 
 ## Integration architecture
 
 - `config_flow.py` auto-discovers devices advertising `0xFFD0` and also offers
-  a manual flow listing all discovered connectable Bluetooth devices. After
-  confirmation it runs a read-only probe (`probe.py`) against `FFD1–FFD6`,
-  rejects a device only when no valid Roidmi frame is returned, and shows which
-  characteristics are supported. Partial matches are allowed and recorded in
-  entry data (`supported_characteristics`, device name and model). Known
-  compatible Roidmi devices advertising `FFD0` are sorted first and marked ✅
-  in the manual selection list. The options flow edits the four polling
-  intervals (not charging, charging, working and unavailable), each
-  configurable from 1 to 360 minutes.
+  a manual flow listing all discovered connectable Bluetooth devices. Devices
+  advertising `0xFFD0` are sorted first and marked `✅`. After confirmation it
+  runs a read-only probe (`probe.py`) against `FFD1`–`FFD6`, rejects a device
+  only when no valid Roidmi frame is returned, and shows which characteristics
+  are supported. Partial matches are allowed and recorded in entry data
+  (`supported_characteristics`, device name, model and a best-effort
+  manufacturer). The options flow edits the four polling intervals (not
+  charging, charging, working and unavailable), each configurable from 1 to 360
+  minutes.
 - `number.py` exposes the same four polling intervals as configuration
   entities on the device page, stored in `entry.options`.
 - `coordinator.py` resolves the HA Bluetooth device with
@@ -193,43 +214,50 @@ update both copies and add a test.
   vacuum does not confirm within 1.5 s, the command is resent once. This handles
   the transient 4-byte command echo returned right after a write.
 - All entities inherit from `RoidmiEntity`; the device registry entry is keyed by
-  the BLE address and uses the stored device name/model from the probe flow
-  (older entries without this metadata fall back to the X20 Lite defaults).
+  the BLE address and uses the stored device name, model and manufacturer from
+  the config flow (older entries without metadata fall back to generic
+  defaults).
 - The Compatibility diagnostic sensor reports which characteristics answered
   the setup probe; raw diagnostic sensors remain disabled by default and can be
   enabled manually in Home Assistant.
 
 ### Bundled Lovelace card
 
-- `__init__.async_setup` registers the static directory `/roidmi_x20lite/frontend`
-  and adds `frontend/roidmi-x20lite-card.js?v=<manifest version>` via
+- `__init__.async_setup` registers the static directory
+  `/roidmi_cordless_vacuum/frontend` and adds
+  `frontend/ha-roidmi-cordless-vacuum-card.js?v=<manifest version>` via
   `add_extra_js_url`. Registration happens once per Home Assistant run, so
   multiple config entries and reloads do not duplicate the resource. `frontend`
   is listed as a manifest dependency to guarantee it is loaded first.
-- `frontend/roidmi-x20lite-card.js` is a vanilla ES module with no build step.
-  It defines the card (`roidmi-x20lite-card`), the graphical editor
-  (`roidmi-x20lite-card-editor`) and registers the card in
-  `window.customCards` as **Roidmi Vacuum** with `preview: true`, so the card
-  picker renders a live preview; at compact thumbnail widths the card shows
-  only the bundled vacuum photo. The photo and script are served by Home
-  Assistant; the card makes no external network requests.
+- `frontend/ha-roidmi-cordless-vacuum-card.js` is a vanilla ES module with no
+  build step. It defines the card (`ha-roidmi-cordless-vacuum-card`), the
+  graphical editor (`ha-roidmi-cordless-vacuum-card-editor`) and registers the
+  card in `window.customCards` as **Roidmi Vacuum** with `preview: true`, so the
+  card picker renders a live preview; at compact thumbnail widths the card
+  shows only the configured/bundled vacuum photo. The photo and script are
+  served by Home Assistant; the card makes no external network requests.
 - Entity lookup uses the Home Assistant entity registry: the editor lets the
   user pick any entity of the vacuum, the card resolves its `device_id`, and
   maps related entities by `platform`, `translation_key` and entity domain. It
   therefore survives renamed entity IDs. If the registry is unavailable, it
   falls back to the standard entity-ID suffixes.
+- The card accepts `image: /local/<file>` (a photo uploaded to
+  `config/www/`) in YAML and an **Image URL or path** field in the graphical
+  editor. When empty it uses the bundled `frontend/vacuum.webp`; images are
+  loaded by the browser from Home Assistant and never uploaded elsewhere.
+  `show_image` and `show_polling` can be set to `false` in YAML; `title`
+  overrides the card heading.
 - The card only calls existing services (`select.select_option`,
   `button.press`, `number.set_value`). The filter reset icon sits inline with
-  the Filter label in its tile and asks for confirmation before resetting; the
-  refresh icon sits next to the device name in the header. Actions show a busy
-  state and inline error message, and **Refresh now** remains usable while the
-  vacuum is unavailable.
+  the **FILTR** label in its tile and asks for confirmation before resetting;
+  the refresh icon sits next to the device name in the header. Actions show a
+  busy state and inline error message, and **Refresh now** remains usable while
+  the vacuum is unavailable.
 - UI labels are localized in the card script from `hass.language` (English and
   Polish). `CARD_VERSION` must match `manifest.json`; update it together with
-  the manifest version on every release. `show_image` and `show_polling` can be
-  set to `false` in YAML.
+  the manifest version on every release.
 - Check the script syntax with
-  `node --check custom_components/roidmi_x20lite/frontend/roidmi-x20lite-card.js`
+  `node --check custom_components/roidmi_cordless_vacuum/frontend/ha-roidmi-cordless-vacuum-card.js`
   and run `tests/test_frontend.py` after changing the card.
 
 ### Adding or changing an entity
@@ -241,46 +269,54 @@ update both copies and add a test.
 4. Update `README.md`, `CHANGELOG.md` and the dashboard example if user-facing.
 5. If the entity should appear in the bundled card, add its
    `domain:translation_key` mapping and UI text to
-   `frontend/roidmi-x20lite-card.js` (English and Polish).
+   `frontend/ha-roidmi-cordless-vacuum-card.js` (English and Polish).
 6. Run Ruff, the unit tests and the frontend syntax check.
 
 ## Testing on Home Assistant
 
-For a quick test without HACS, copy `custom_components/roidmi_x20lite` into the
-HA `config/custom_components/` directory and restart HA. For HACS, add the
-repository as a custom **Integration** repository, install it, and restart HA.
+For a quick test without HACS, copy
+`custom_components/roidmi_cordless_vacuum` into the HA
+`config/custom_components/` directory and restart HA. For HACS, add
+`https://github.com/19arek93/ha-roidmi-cordless-vacuum` as a custom
+**Integration** repository, install it, and restart HA.
 
 If discovery does not find the vacuum:
 
 - Make sure the vacuum is advertising and within range; bring it near the HA
   host or add an ESPHome Bluetooth proxy.
 - Check Settings → Devices & services → Bluetooth for the device.
-- In **Add integration → Roidmi X20 Lite**, the manual flow lists all
-  discovered connectable Bluetooth devices; known compatible Roidmi devices
-  are at the top and marked `✅`.
+- In **Add integration → Roidmi Cordless Vacuum**, the manual flow lists all
+  discovered connectable Bluetooth devices; devices advertising `0xFFD0` are at
+  the top and marked `✅`.
 - After restarting Home Assistant, add the bundled card from the dashboard:
-  **Add card → Roidmi Vacuum → pick any vacuum entity**. If the card is not
-  listed, confirm `async_setup` ran (the `frontend` dependency is installed and
-  no error appears in the log) and hard-refresh the browser once.
+  **Add card → By card → Roidmi Vacuum → pick any vacuum entity**. If the card
+  is not listed, confirm `async_setup` ran (the `frontend` dependency is
+  installed and no error appears in the log) and hard-refresh the browser once.
+- To test a custom image, upload a photo to `config/www/` and set
+  `/local/<filename>` in the card editor.
 - Enable debug logging:
 
 ```yaml
 logger:
   default: warning
   logs:
-    custom_components.roidmi_x20lite: debug
+    custom_components.roidmi_cordless_vacuum: debug
 ```
 
 - The vacuum accepts only one connection. Close the vendor app and disconnect
   other clients while testing.
+- To collect a sanitized log for a model report, follow
+  [docs/COMPATIBILITY.md](COMPATIBILITY.md#how-to-report-a-new-model-or-a-bug).
 
 ## Data and privacy
 
 - Never commit real MAC addresses, raw logs, APK files or vendor code.
-- `logs/`, `logs2/`, `logs_current/`, `references/`, `.venv/`, secrets and
-  caches are ignored by Git.
+- `logs/`, `logs2/`, `logs_current/`, `references/`, `Pictures/`, `.venv/`,
+  secrets and caches are ignored by Git.
 - Use `AA:BB:CC:DD:EE:FF` or `<MAC>` in documentation and examples.
-- The integration has no cloud component; all communication is local BLE.
+- The integration has no cloud component; all communication is local BLE. The
+  bundled card loads its script, bundled photo and user-selected local image
+  from the Home Assistant instance only.
 - Run the privacy check before every push:
 
 ```powershell
@@ -312,4 +348,5 @@ also be checked manually before publishing.
 - Do not copy proprietary vendor JavaScript or APK code into the repository.
   Use it only as protocol documentation and write original implementation code.
 - Include tests for protocol changes and mention which hardware/firmware was
-  used for verification.
+  used for verification. Update the compatibility matrix when a model is
+  confirmed.

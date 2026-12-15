@@ -1,4 +1,4 @@
-"""The Roidmi X20 Lite integration."""
+"""The Roidmi / Xiaomi cordless vacuum integration."""
 
 from __future__ import annotations
 
@@ -16,8 +16,8 @@ from .const import CONF_ADDRESS, DOMAIN
 from .coordinator import RoidmiCoordinator
 
 FRONTEND_DIR = Path(__file__).parent / "frontend"
-FRONTEND_URL_PATH = "/roidmi_x20lite/frontend"
-CARD_FILENAME = "roidmi-x20lite-card.js"
+FRONTEND_URL_PATH = "/roidmi_cordless_vacuum/frontend"
+CARD_FILENAME = "ha-roidmi-cordless-vacuum-card.js"
 DATA_FRONTEND_REGISTERED = f"{DOMAIN}_frontend_registered"
 
 PLATFORMS: list[Platform] = [
@@ -58,7 +58,7 @@ async def _async_update_options(hass: HomeAssistant, entry: ConfigEntry) -> None
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
-    """Set up Roidmi X20 Lite from a config entry."""
+    """Set up the Roidmi / Xiaomi cordless vacuum from a config entry."""
     address = entry.data[CONF_ADDRESS]
     coordinator = RoidmiCoordinator(hass, entry, address)
     await coordinator.async_config_entry_first_refresh()

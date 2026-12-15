@@ -1,4 +1,4 @@
-"""Number platform for configurable Roidmi polling intervals."""
+"""Number platform for configurable polling intervals."""
 
 from __future__ import annotations
 

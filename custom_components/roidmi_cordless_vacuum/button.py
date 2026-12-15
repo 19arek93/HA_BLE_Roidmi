@@ -1,4 +1,4 @@
-"""Button platform for the Roidmi X20 Lite integration."""
+"""Button platform for the Roidmi / Xiaomi cordless vacuum integration."""
 
 from __future__ import annotations
 

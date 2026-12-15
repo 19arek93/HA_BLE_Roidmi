@@ -1,4 +1,4 @@
-"""Read-only GATT probe for the Roidmi X20 Lite.
+"""Read-only GATT probe for Roidmi / Xiaomi cordless vacuums.
 
 Connects, lists all services/characteristics, reads every readable
 characteristic and optionally listens to notifications. It does not write

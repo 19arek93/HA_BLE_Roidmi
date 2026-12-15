@@ -3,7 +3,7 @@
     "flow": {
       "user": {
         "title": "Wybierz urządzenie Bluetooth",
-        "description": "Wybierz urządzenie, które ma zostać przetestowane pod kątem obsługi protokołu Roidmi. Znane i kompatybilne urządzenia Roidmi są na górze listy i oznaczone ✅; nieprzetestowane modele mogą działać tylko częściowo.",
+        "description": "Wybierz urządzenie, które ma zostać przetestowane pod kątem obsługi protokołu Roidmi. Urządzenia reklamujące usługę Roidmi 0xFFD0 są na górze listy i oznaczone ✅; nieprzetestowane modele mogą działać tylko częściowo.",
         "data": {
           "address": "Urządzenie Bluetooth"
         }
@@ -19,8 +19,8 @@
     },
     "abort": {
       "already_configured": "Urządzenie jest już skonfigurowane.",
-      "not_supported": "To urządzenie Bluetooth nie jest obsługiwanym odkurzaczem Roidmi.",
-      "no_devices_found": "Nie znaleziono obsługiwanego odkurzacza Roidmi. Upewnij się, że jest włączony lub się ładuje i znajduje się w zasięgu adaptera Bluetooth lub proxy."
+      "not_supported": "To urządzenie Bluetooth nie jest obsługiwanym odkurzaczem bezprzewodowym Roidmi / Xiaomi.",
+      "no_devices_found": "Nie znaleziono obsługiwanego odkurzacza bezprzewodowego Roidmi / Xiaomi. Upewnij się, że jest włączony lub się ładuje i znajduje się w zasięgu adaptera Bluetooth lub proxy."
     },
     "error": {
       "cannot_connect": "Nie udało się połączyć z urządzeniem w celu wykonania testu.",
@@ -30,7 +30,7 @@
   "options": {
     "step": {
       "init": {
-        "title": "Ustawienia Roidmi X20 Lite",
+        "title": "Ustawienia Roidmi Cordless Vacuum",
         "description": "Wybierz częstotliwość odpytywania w minutach (1–360).",
         "data": {
           "interval_not_charging": "Odpytywanie, gdy nie jest ładowany",

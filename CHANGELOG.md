@@ -7,6 +7,31 @@ and this project follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-15
+
+### Changed
+
+- **Breaking:** repository renamed to `ha-roidmi-cordless-vacuum`, integration
+  folder/domain renamed from `roidmi_x20lite` to `roidmi_cordless_vacuum`, and
+  the bundled card type changed from `custom:roidmi-x20lite-card` to
+  `custom:ha-roidmi-cordless-vacuum-card`. Old config entries, entity IDs and
+  card YAML are not migrated automatically; migration steps are in the README.
+- Made the integration generic for Roidmi / Xiaomi cordless vacuums using the
+  `0xFFD0` cleaner service: removed model-specific defaults and hard-coded
+  model detection. The advertised Bluetooth name is stored as the model and the
+  user can rename the device/entities in Home Assistant.
+- Devices advertising `0xFFD0` are sorted first and marked `✅` in the manual
+  device selection; the read-only probe still accepts partial compatibility.
+- Added a compatibility matrix (`docs/COMPATIBILITY.md`) with tested/untested
+  status, model report issue template and a step-by-step guide for collecting
+  and sanitizing logs, probe results and model details.
+- Added a custom card image option (`image` / **Image URL or path** in the card
+  editor) so users can upload their own model photo to `config/www/` and use
+  `/local/<file>`; the bundled default photo and custom image are loaded
+  locally.
+- Added instructions for adding the **Roidmi Vacuum** card to a Home Assistant
+  dashboard, including custom images.
+
 ## [0.8.0] - 2026-12-15
 
 ### Changed
@@ -178,14 +203,15 @@ and this project follows [Semantic Versioning](https://semver.org/).
 - Lovelace dashboard example and Polish/English UI translations.
 - HACS metadata, MIT license and protocol unit tests.
 
-[Unreleased]: https://github.com/19arek93/HA_BLE_Roidmi/compare/v0.8.0...HEAD
-[0.8.0]: https://github.com/19arek93/HA_BLE_Roidmi/compare/v0.7.1...v0.8.0
-[0.7.1]: https://github.com/19arek93/HA_BLE_Roidmi/compare/v0.7.0...v0.7.1
-[0.7.0]: https://github.com/19arek93/HA_BLE_Roidmi/compare/v0.6.1...v0.7.0
-[0.6.1]: https://github.com/19arek93/HA_BLE_Roidmi/compare/v0.6.0...v0.6.1
-[0.6.0]: https://github.com/19arek93/HA_BLE_Roidmi/compare/v0.5.0...v0.6.0
-[0.5.0]: https://github.com/19arek93/HA_BLE_Roidmi/compare/v0.4.0...v0.5.0
-[0.4.0]: https://github.com/19arek93/HA_BLE_Roidmi/compare/v0.3.0...v0.4.0
-[0.3.0]: https://github.com/19arek93/HA_BLE_Roidmi/compare/v0.2.0...v0.3.0
-[0.2.0]: https://github.com/19arek93/HA_BLE_Roidmi/compare/v0.1.0...v0.2.0
-[0.1.0]: https://github.com/19arek93/HA_BLE_Roidmi/releases/tag/v0.1.0
+[Unreleased]: https://github.com/19arek93/ha-roidmi-cordless-vacuum/compare/v1.0.0...HEAD
+[1.0.0]: https://github.com/19arek93/ha-roidmi-cordless-vacuum/compare/v0.8.0...v1.0.0
+[0.8.0]: https://github.com/19arek93/ha-roidmi-cordless-vacuum/compare/v0.7.1...v0.8.0
+[0.7.1]: https://github.com/19arek93/ha-roidmi-cordless-vacuum/compare/v0.7.0...v0.7.1
+[0.7.0]: https://github.com/19arek93/ha-roidmi-cordless-vacuum/compare/v0.6.1...v0.7.0
+[0.6.1]: https://github.com/19arek93/ha-roidmi-cordless-vacuum/compare/v0.6.0...v0.6.1
+[0.6.0]: https://github.com/19arek93/ha-roidmi-cordless-vacuum/compare/v0.5.0...v0.6.0
+[0.5.0]: https://github.com/19arek93/ha-roidmi-cordless-vacuum/compare/v0.4.0...v0.5.0
+[0.4.0]: https://github.com/19arek93/ha-roidmi-cordless-vacuum/compare/v0.3.0...v0.4.0
+[0.3.0]: https://github.com/19arek93/ha-roidmi-cordless-vacuum/compare/v0.2.0...v0.3.0
+[0.2.0]: https://github.com/19arek93/ha-roidmi-cordless-vacuum/compare/v0.1.0...v0.2.0
+[0.1.0]: https://github.com/19arek93/ha-roidmi-cordless-vacuum/releases/tag/v0.1.0

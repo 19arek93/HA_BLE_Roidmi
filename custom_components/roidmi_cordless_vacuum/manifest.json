@@ -1,7 +1,7 @@
 {
-  "domain": "roidmi_x20lite",
-  "name": "Roidmi X20 Lite",
-  "version": "0.8.0",
+  "domain": "roidmi_cordless_vacuum",
+  "name": "Roidmi Cordless Vacuum",
+  "version": "1.0.0",
   "bluetooth": [
     {
       "connectable": true,
@@ -12,8 +12,8 @@
   "config_flow": true,
   "connectivity": ["bluetooth"],
   "dependencies": ["bluetooth_adapters", "frontend"],
-  "documentation": "https://github.com/19arek93/HA_BLE_Roidmi",
+  "documentation": "https://github.com/19arek93/ha-roidmi-cordless-vacuum",
   "integration_type": "device",
   "iot_class": "local_polling",
-  "issue_tracker": "https://github.com/19arek93/HA_BLE_Roidmi/issues"
+  "issue_tracker": "https://github.com/19arek93/ha-roidmi-cordless-vacuum/issues"
 }

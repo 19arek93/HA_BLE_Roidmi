@@ -1,18 +1,22 @@
-const DOMAIN = "roidmi_x20lite";
-const CARD_VERSION = "0.8.0";
-const CARD_TYPE = "roidmi-x20lite-card";
-const EDITOR_TYPE = "roidmi-x20lite-card-editor";
-const IMAGE_URL = new URL("./roidmi-x20lite.webp", import.meta.url).href;
+const DOMAIN = "roidmi_cordless_vacuum";
+const CARD_VERSION = "1.0.0";
+const CARD_TYPE = "ha-roidmi-cordless-vacuum-card";
+const EDITOR_TYPE = "ha-roidmi-cordless-vacuum-card-editor";
+const IMAGE_URL = new URL("./vacuum.webp", import.meta.url).href;
 
 const STRINGS = {
   en: {
-    default_title: "Roidmi X20 Lite",
+    default_title: "Roidmi Vacuum",
     configure:
-      "Select a Roidmi X20 Lite entity in the card settings to show the vacuum.",
-    no_device: "No matching Roidmi X20 Lite entities were found for this device.",
+      "Select a Roidmi Vacuum entity in the card settings to show the vacuum.",
+    no_device: "No matching Roidmi Vacuum entities were found for this device.",
     editor_label: "Roidmi entity",
     editor_hint:
       "Choose any entity belonging to the vacuum; the card finds the rest automatically.",
+    editor_image_label: "Image URL or path (optional)",
+    editor_image_placeholder: "/local/my-vacuum.webp",
+    editor_image_hint:
+      "Upload your own photo to Home Assistant's config/www/ folder and enter /local/<file> here. Leave empty to use the bundled photo.",
     state_working: "Working",
     state_standby: "Standby",
     state_charging: "Charging",
@@ -36,16 +40,20 @@ const STRINGS = {
     minutes: "min",
     action_failed: "Action failed: {error}",
     invalid_interval: "Enter a whole number from 1 to 360.",
-    image_alt: "Roidmi X20 Lite cordless vacuum",
+    image_alt: "Roidmi cordless vacuum",
   },
   pl: {
-    default_title: "Roidmi X20 Lite",
+    default_title: "Roidmi Vacuum",
     configure:
-      "Wybierz w ustawieniach karty encję Roidmi X20 Lite, aby wyświetlić odkurzacz.",
-    no_device: "Nie znaleziono encji Roidmi X20 Lite dla tego urządzenia.",
+      "Wybierz w ustawieniach karty encję Roidmi Vacuum, aby wyświetlić odkurzacz.",
+    no_device: "Nie znaleziono encji Roidmi Vacuum dla tego urządzenia.",
     editor_label: "Encja Roidmi",
     editor_hint:
       "Wybierz dowolną encję odkurzacza; karta sama znajdzie pozostałe.",
+    editor_image_label: "Adres URL lub ścieżka obrazu (opcjonalnie)",
+    editor_image_placeholder: "/local/my-vacuum.webp",
+    editor_image_hint:
+      "Wgraj własne zdjęcie do folderu config/www/ w Home Assistant i wpisz tutaj /local/<plik>. Zostaw puste, aby użyć dołączonego zdjęcia.",
     state_working: "Praca",
     state_standby: "Czuwanie",
     state_charging: "Ładowanie",
@@ -69,7 +77,7 @@ const STRINGS = {
     minutes: "min",
     action_failed: "Nie udało się wykonać akcji: {error}",
     invalid_interval: "Wpisz liczbę całkowitą od 1 do 360.",
-    image_alt: "Odkurzacz pionowy Roidmi X20 Lite",
+    image_alt: "Odkurzacz pionowy Roidmi",
   },
 };
 
@@ -907,7 +915,8 @@ const EDITOR_STYLES = `
     font-weight: 600;
   }
 
-  ha-entity-picker {
+  ha-entity-picker,
+  ha-textfield {
     display: block;
   }
 `;
@@ -918,6 +927,9 @@ const EDITOR_TEMPLATE = `
     <div class="label" id="label"></div>
     <ha-entity-picker id="picker"></ha-entity-picker>
     <div class="hint" id="hint"></div>
+    <div class="label" id="image-label"></div>
+    <ha-textfield id="image" type="text" placeholder="/local/my-vacuum.webp"></ha-textfield>
+    <div class="hint" id="image-hint"></div>
   </div>
 `;
 
@@ -955,7 +967,7 @@ function errorText(value) {
   return String(value);
 }
 
-class RoidmiX20LiteCard extends HTMLElement {
+class RoidmiCordlessVacuumCard extends HTMLElement {
   constructor() {
     super();
     this.attachShadow({ mode: "open" });
@@ -1031,6 +1043,7 @@ class RoidmiX20LiteCard extends HTMLElement {
     this._error = null;
     this._powerOptionsSignature = "";
     this._imageFailed = false;
+    this._imageSrc = null;
 
     this._el.resetBtn.addEventListener("click", () => this._onResetClick());
     this._el.refreshBtn.addEventListener("click", () => this._refresh());
@@ -1049,7 +1062,7 @@ class RoidmiX20LiteCard extends HTMLElement {
   }
 
   static getStubConfig(hass) {
-    const candidates = RoidmiX20LiteCard._integrationEntityIds(hass);
+    const candidates = RoidmiCordlessVacuumCard._integrationEntityIds(hass);
     if (!candidates.length) {
       return {};
     }
@@ -1102,10 +1115,13 @@ class RoidmiX20LiteCard extends HTMLElement {
 
   setConfig(config) {
     if (!config || typeof config !== "object") {
-      throw new Error("Invalid Roidmi X20 Lite card configuration.");
+      throw new Error("Invalid Roidmi Vacuum card configuration.");
     }
     if (config.entity !== undefined && typeof config.entity !== "string") {
       throw new Error("The card entity must be an entity ID string.");
+    }
+    if (config.image !== undefined && typeof config.image !== "string") {
+      throw new Error("The card image must be a URL or path string.");
     }
     const previousEntity = this._config?.entity;
     this._config = {
@@ -1236,6 +1252,17 @@ class RoidmiX20LiteCard extends HTMLElement {
     el.title.textContent =
       this._title || (typeof config?.title === "string" && config.title.trim()) || t.default_title;
     el.deviceImage.alt = t.image_alt;
+    const customImage =
+      typeof config?.image === "string" && config.image.trim() !== ""
+        ? config.image.trim()
+        : null;
+    const imageUrl = customImage || IMAGE_URL;
+    if (this._imageSrc !== imageUrl) {
+      this._imageSrc = imageUrl;
+      this._imageFailed = false;
+      el.deviceImage.src = imageUrl;
+      el.placeholderImage.src = imageUrl;
+    }
     el.errorLabel.textContent = t.error;
     el.filterLabel.textContent = t.filter;
     el.batteryLabel.textContent = t.battery;
@@ -1558,7 +1585,7 @@ class RoidmiX20LiteCard extends HTMLElement {
   }
 }
 
-class RoidmiX20LiteCardEditor extends HTMLElement {
+class RoidmiCordlessVacuumCardEditor extends HTMLElement {
   constructor() {
     super();
     this.attachShadow({ mode: "open" });
@@ -1568,23 +1595,46 @@ class RoidmiX20LiteCardEditor extends HTMLElement {
     this._picker = this.shadowRoot.getElementById("picker");
     this._label = this.shadowRoot.getElementById("label");
     this._hint = this.shadowRoot.getElementById("hint");
+    this._image = this.shadowRoot.getElementById("image");
+    this._imageLabel = this.shadowRoot.getElementById("image-label");
+    this._imageHint = this.shadowRoot.getElementById("image-hint");
     this._pickerSignature = "";
     this._picker.addEventListener("value-changed", (event) => {
       const value = event.detail?.value || "";
       this._config = { ...this._config, entity: value };
-      this.dispatchEvent(
-        new CustomEvent("config-changed", {
-          detail: { config: this._config },
-          bubbles: true,
-          composed: true,
-        }),
-      );
+      this._dispatchConfig();
     });
+    this._image.addEventListener("change", () => {
+      const value = this._image.value.trim();
+      const nextConfig = { ...this._config };
+      if (value) {
+        nextConfig.image = value;
+      } else {
+        delete nextConfig.image;
+      }
+      this._config = nextConfig;
+      this._dispatchConfig();
+    });
+  }
+
+  _dispatchConfig() {
+    this.dispatchEvent(
+      new CustomEvent("config-changed", {
+        detail: { config: this._config },
+        bubbles: true,
+        composed: true,
+      }),
+    );
   }
 
   setConfig(config) {
     this._config = { ...(config || {}) };
-    this._picker.value = this._config.entity || "";
+    if (this._picker.value !== (this._config.entity || "")) {
+      this._picker.value = this._config.entity || "";
+    }
+    if (this._image.value !== (this._config.image || "")) {
+      this._image.value = this._config.image || "";
+    }
   }
 
   set hass(hass) {
@@ -1592,9 +1642,12 @@ class RoidmiX20LiteCardEditor extends HTMLElement {
     const t = stringsFor(hass);
     this._label.textContent = t.editor_label;
     this._hint.textContent = t.editor_hint;
+    this._imageLabel.textContent = t.editor_image_label;
+    this._imageHint.textContent = t.editor_image_hint;
+    this._image.placeholder = t.editor_image_placeholder;
     this._picker.hass = hass;
 
-    const candidates = RoidmiX20LiteCard._integrationEntityIds(hass);
+    const candidates = RoidmiCordlessVacuumCard._integrationEntityIds(hass);
     const signature = candidates.join("\u0001");
     if (signature !== this._pickerSignature) {
       this._pickerSignature = signature;
@@ -1607,6 +1660,9 @@ class RoidmiX20LiteCardEditor extends HTMLElement {
     if (this._picker.value !== (this._config.entity || "")) {
       this._picker.value = this._config.entity || "";
     }
+    if (this._image.value !== (this._config.image || "")) {
+      this._image.value = this._config.image || "";
+    }
   }
 
   get hass() {
@@ -1615,11 +1671,11 @@ class RoidmiX20LiteCardEditor extends HTMLElement {
 }
 
 if (!customElements.get(CARD_TYPE)) {
-  customElements.define(CARD_TYPE, RoidmiX20LiteCard);
+  customElements.define(CARD_TYPE, RoidmiCordlessVacuumCard);
 }
 
 if (!customElements.get(EDITOR_TYPE)) {
-  customElements.define(EDITOR_TYPE, RoidmiX20LiteCardEditor);
+  customElements.define(EDITOR_TYPE, RoidmiCordlessVacuumCardEditor);
 }
 
 window.customCards = window.customCards || [];
@@ -1630,6 +1686,6 @@ if (!window.customCards.some((card) => card.type === CARD_TYPE)) {
     description:
       "Vacuum card with device photo, battery, filter, error status and quick controls.",
     preview: true,
-    documentationURL: "https://github.com/19arek93/HA_BLE_Roidmi",
+    documentationURL: "https://github.com/19arek93/ha-roidmi-cordless-vacuum",
   });
 }

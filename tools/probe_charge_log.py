@@ -1,4 +1,4 @@
-"""Long-running read-only charging logger for the Roidmi X20 Lite.
+"""Long-running read-only charging logger for Roidmi / Xiaomi cordless vacuums.
 
 Every <interval> seconds it reconnects, reads FFD1/FFD2/FFD3/FFD6, decodes
 the frames and appends one CSV row. It never writes to the vacuum.

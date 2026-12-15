@@ -6,7 +6,9 @@ body:
   - type: markdown
     attributes:
       value: |
-        Feature requests are welcome. If the request involves a device command,
+        Feature requests are welcome. If the request involves another vacuum
+        model, include the model details and probe results (or open a Device
+        compatibility report first). If the request involves a device command,
         describe what the vendor application did and how it could be verified.
 
   - type: textarea

@@ -8,10 +8,10 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-COMPONENT_DIR = ROOT / "custom_components" / "roidmi_x20lite"
+COMPONENT_DIR = ROOT / "custom_components" / "roidmi_cordless_vacuum"
 FRONTEND_DIR = COMPONENT_DIR / "frontend"
-CARD_JS = FRONTEND_DIR / "roidmi-x20lite-card.js"
-CARD_IMAGE = FRONTEND_DIR / "roidmi-x20lite.webp"
+CARD_JS = FRONTEND_DIR / "ha-roidmi-cordless-vacuum-card.js"
+CARD_IMAGE = FRONTEND_DIR / "vacuum.webp"
 
 
 class FrontendCardTests(unittest.TestCase):
@@ -34,14 +34,21 @@ class FrontendCardTests(unittest.TestCase):
         manifest = json.loads((COMPONENT_DIR / "manifest.json").read_text(encoding="utf-8"))
         setup_source = (COMPONENT_DIR / "__init__.py").read_text(encoding="utf-8")
         card_source = CARD_JS.read_text(encoding="utf-8")
+        self.assertEqual(manifest["domain"], "roidmi_cordless_vacuum")
         self.assertIn("frontend", manifest["dependencies"])
         self.assertIn("add_extra_js_url", setup_source)
         self.assertIn("async_register_static_paths", setup_source)
-        self.assertIn("CARD_FILENAME = \"roidmi-x20lite-card.js\"", setup_source)
+        self.assertIn(
+            'CARD_FILENAME = "ha-roidmi-cordless-vacuum-card.js"',
+            setup_source,
+        )
         self.assertIn("customElements.define(CARD_TYPE", card_source)
         self.assertIn("custom:${CARD_TYPE}", card_source)
+        self.assertIn('CARD_TYPE = "ha-roidmi-cordless-vacuum-card"', card_source)
         self.assertIn('name: "Roidmi Vacuum"', card_source)
         self.assertIn("preview: true", card_source)
+        self.assertIn("editor_image_label", card_source)
+        self.assertIn("config.image", card_source)
 
 
 if __name__ == "__main__":

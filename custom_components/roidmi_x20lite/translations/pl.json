@@ -1,15 +1,30 @@
 {
   "config": {
     "flow": {
-      "bluetooth_confirm": {
-        "title": "Dodaj Roidmi X20 Lite",
-        "description": "Czy chcesz dodać {name} ({address})?"
+      "user": {
+        "title": "Wybierz urządzenie Bluetooth",
+        "description": "Wybierz urządzenie, które ma zostać przetestowane pod kątem obsługi protokołu Roidmi. Nieprzetestowane modele mogą działać tylko częściowo.",
+        "data": {
+          "address": "Urządzenie Bluetooth"
+        }
+      },
+      "confirm": {
+        "title": "Przetestować zgodność urządzenia?",
+        "description": "Uruchomić test zgodności tylko do odczytu dla {name} ({address}) przed dodaniem urządzenia?"
+      },
+      "compatibility": {
+        "title": "Wynik testu zgodności",
+        "description": "Urządzenie: {name} ({address})\nWyniki testu: {results}\n\nNieprzetestowane modele mogą działać tylko częściowo. Naciśnij Prześlij, aby dodać urządzenie."
       }
     },
     "abort": {
       "already_configured": "Urządzenie jest już skonfigurowane.",
       "not_supported": "To urządzenie Bluetooth nie jest obsługiwanym odkurzaczem Roidmi.",
       "no_devices_found": "Nie znaleziono obsługiwanego odkurzacza Roidmi. Upewnij się, że jest włączony lub się ładuje i znajduje się w zasięgu adaptera Bluetooth lub proxy."
+    },
+    "error": {
+      "cannot_connect": "Nie udało się połączyć z urządzeniem w celu wykonania testu.",
+      "not_supported": "Urządzenie nie zwróciło żadnych poprawnych ramek Roidmi."
     }
   },
   "options": {
@@ -61,11 +76,25 @@
       },
       "firmware": {
         "name": "Oprogramowanie"
+      },
+      "compatibility": {
+        "name": "Kompatybilność"
       }
     },
     "select": {
       "low_speed_power": {
         "name": "Moc"
+      }
+    },
+    "number": {
+      "interval_not_charging": {
+        "name": "Odpytywanie: nie ładowany"
+      },
+      "interval_charging": {
+        "name": "Odpytywanie: ładowany"
+      },
+      "interval_unavailable": {
+        "name": "Odpytywanie: brak odpowiedzi"
       }
     },
     "binary_sensor": {

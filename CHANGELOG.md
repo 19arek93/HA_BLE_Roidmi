@@ -7,6 +7,32 @@ and this project follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-15
+
+### Added
+
+- Configuration number entities on the device page for the three polling
+  intervals (not charging, charging and unavailable), synchronized with the
+  options flow and applied live without reloading the integration.
+- Manual selection of any discovered Bluetooth device in the add-integration
+  flow, auto-discovery for any device advertising `0xFFD0`, and a read-only
+  compatibility probe that reports which `FFD1–FFD6` characteristics return
+  valid Roidmi frames. Partial compatibility is allowed and recorded in entry
+  data and the diagnostic Compatibility sensor.
+- Device registry uses the discovered device name/model stored by the probe
+  flow (existing entries keep their previous defaults).
+
+### Changed
+
+- All BLE connections now use `bleak_retry_connector.establish_connection` with
+  `BleakClientWithServiceCache`, removing the Home Assistant retry-connector
+  warning and improving connection reliability.
+- Filter reset now polls `FFD3` until `hepa_used_seconds == 0`, resends
+  `A2 52` once after 1.5 s if needed, and reports an error when the reset is
+  not confirmed, preventing stale values after pressing Refresh now.
+- Polling option changes update the coordinator intervals and schedule without
+  reloading the config entry.
+
 ## [0.4.0] - 2026-12-14
 
 ### Added
@@ -82,7 +108,8 @@ and this project follows [Semantic Versioning](https://semver.org/).
 - Lovelace dashboard example and Polish/English UI translations.
 - HACS metadata, MIT license and protocol unit tests.
 
-[Unreleased]: https://github.com/19arek93/HA_BLE_Roidmi/compare/v0.4.0...HEAD
+[Unreleased]: https://github.com/19arek93/HA_BLE_Roidmi/compare/v0.5.0...HEAD
+[0.5.0]: https://github.com/19arek93/HA_BLE_Roidmi/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/19arek93/HA_BLE_Roidmi/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/19arek93/HA_BLE_Roidmi/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/19arek93/HA_BLE_Roidmi/compare/v0.1.0...v0.2.0

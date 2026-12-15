@@ -22,6 +22,14 @@ cards:
         name: Power
       - entity: button.roidmi_x20_lite_reset_filter
         name: Reset filter
+      - entity: button.roidmi_x20_lite_refresh_now
+        name: Refresh now
+      - entity: number.roidmi_x20_lite_interval_not_charging
+        name: Poll when not charging
+      - entity: number.roidmi_x20_lite_interval_charging
+        name: Poll when charging
+      - entity: number.roidmi_x20_lite_interval_unavailable
+        name: Poll when unavailable
   - type: gauge
     entity: sensor.roidmi_x20_lite_battery
     name: Battery

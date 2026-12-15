@@ -20,6 +20,8 @@ app, a Xiaomi account, or cloud access.
 - Allows **resetting the HEPA filter counter** from Home Assistant.
 - Allows changing the **default low-speed power** (the mode used when the
   vacuum starts) from Home Assistant.
+- Supports manual selection of untested Bluetooth devices with a read-only
+  compatibility probe (reads `FFD1–FFD6`; never sends commands during setup).
 - Exposes everything as standard HA entities — a normal Lovelace card is enough.
 
 ## Requirements
@@ -32,9 +34,11 @@ app, a Xiaomi account, or cloud access.
   the vendor app cannot connect at the same time.
 - The vacuum drops idle BLE connections after roughly four seconds. The
   integration therefore connects periodically, reads the data, and disconnects.
-  Polling intervals are configurable in the integration options (defaults:
-  5 minutes when not charging, 1 minute when charging, 5 minutes when
-  unavailable). The **Refresh now** button requests an immediate poll.
+  Polling intervals are configurable in the integration options or directly
+  on the device page with configuration entities (defaults: 5 minutes when not
+  charging and when unavailable, 1 minute when charging). The **Refresh now**
+  button requests an immediate poll. The integration uses Home Assistant's
+  `bleak-retry-connector` for reliable connection establishment.
 
 ## How it works
 
@@ -96,7 +100,10 @@ strings are available in English and Polish.
 3. Install **Roidmi X20 Lite** and restart Home Assistant.
 4. Place the vacuum within range of HA Bluetooth (for example, on its charger).
 5. Settings → Devices & services → **Add integration** → “Roidmi X20 Lite”.
-   The device should be discovered automatically; confirm it to finish setup.
+   Devices advertising `0xFFD0` are discovered automatically; alternatively,
+   the manual flow lists all discovered Bluetooth devices for selection. A
+   read-only probe checks which `FFD1–FFD6` characteristics return valid
+   Roidmi frames before the entry is created.
 
 ### Manual
 
@@ -105,13 +112,17 @@ Copy the `custom_components/roidmi_x20lite` directory to
 
 ## Options
 
-Open **Settings → Devices & services → Roidmi X20 Lite → Configure** to choose
-the polling intervals (1–10 minutes each):
+Open **Settings → Devices & services → Roidmi X20 Lite → Configure**, or use
+the three configuration number entities on the device page / Lovelace card, to
+choose the polling intervals (1–10 minutes each):
 
 - **Poll when not charging** (default 5 minutes) — standby or working;
 - **Poll when charging** (default 1 minute);
 - **Poll when unavailable** (default 5 minutes) — retry interval after failed
   connection attempts until the vacuum responds again.
+
+Both places edit the same config entry options and apply changes immediately
+without reloading the integration.
 
 ## Entities
 
@@ -123,11 +134,14 @@ the polling intervals (1–10 minutes each):
 - `sensor.*_filter_used` — filter usage time (h)
 - `sensor.*_error` — active error or `OK`
 - `binary_sensor.*_problem` — problem (device class `problem`)
-- `button.*_reset_filter` — reset the HEPA filter counter
+- `button.*_reset_filter` — reset the HEPA filter counter (confirmed by polling `FFD3`)
 - `button.*_refresh_now` — request an immediate poll
 - `select.*_low_speed_power` — **Power**: default low-speed power used when the
   vacuum starts
-- diagnostic entities: battery voltage, filter used time, total cleaning time
+- `number.*_interval_not_charging`, `number.*_interval_charging`,
+  `number.*_interval_unavailable` — configuration entities for polling intervals
+- diagnostic entities: battery voltage, filter used time, total cleaning time,
+  compatibility (which characteristics answered the read-only probe)
 - diagnostic entities disabled by default (can be enabled in HA): reported raw
   battery percentage, raw use counter, firmware/software versions
 
@@ -142,7 +156,12 @@ has a different name.
 - The battery percentage is **estimated**, not measured; voltage sags under
   load, so the result may differ from the LED indication.
 - Filter reset was confirmed on the X20 Lite (after the reset
-  `hepa_used_seconds` = 0 and the filter shows 100%).
+  `hepa_used_seconds` = 0 and the filter shows 100%). The integration now
+  polls `FFD3` until the reset is confirmed and resends `A2 52` once if needed.
+- Other Roidmi or Xiaomi models may be selected manually, but only the X20 Lite
+  (`ROIDMI NEX Vacuum`, firmware V0.0.6 / MCU V0.1.3) has been tested. The
+  read-only probe reports partial compatibility; unsupported entities stay
+  unknown and commands may be rejected.
 - The default low-speed power is written with `A2 51` on `FFD2`; all listed
   60–400 W values were confirmed by readback on the test X20 Lite. The vendor
   app only exposes 60/80/100 W for the default low-speed setting, and actual
@@ -164,6 +183,9 @@ Release so HACS can detect updates.
   UI messages and raw diagnostics disabled by default.
 - `0.4.0` — configurable adaptive polling intervals, unavailable backoff,
   cached firmware reads and a Refresh now button.
+- `0.5.0` — device-page polling interval entities, untested-device selection
+  and compatibility probe, confirmed filter reset, retry-capable BLE
+  connections.
 
 ## Diagnostic tools
 

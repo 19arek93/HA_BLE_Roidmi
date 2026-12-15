@@ -149,26 +149,34 @@ update both copies and add a test.
 
 ## Integration architecture
 
-- `config_flow.py` discovers a device by `0xFFD0` and a name starting with
-  `ROIDMI`, then creates an entry keyed by the BLE address. It also provides an
-  options flow for the three polling intervals (not charging, charging and
+- `config_flow.py` auto-discovers devices advertising `0xFFD0` and also offers
+  a manual flow listing all discovered connectable Bluetooth devices. After
+  confirmation it runs a read-only probe (`probe.py`) against `FFD1–FFD6`,
+  rejects a device only when no valid Roidmi frame is returned, and shows which
+  characteristics are supported. Partial matches are allowed and recorded in
+  entry data (`supported_characteristics`, device name and model). The options
+  flow edits the three polling intervals (not charging, charging and
   unavailable), each configurable from 1 to 10 minutes.
+- `number.py` exposes the same three polling intervals as configuration
+  entities on the device page, stored in `entry.options`.
 - `coordinator.py` resolves the HA Bluetooth device with
-  `async_ble_device_from_address`, connects with `bleak`, reads FFD1/FFD2/FFD3/
-  FFD4/FFD6, and disconnects. Defaults are 5 minutes when not charging,
-  1 minute when charging and 5 minutes after failed polls. FFD4 firmware
-  versions are cached after the first successful read. Changing options reloads
-  the config entry.
+  `async_ble_device_from_address`, connects with
+  `bleak_retry_connector.establish_connection` (`BleakClientWithServiceCache`),
+  reads FFD1/FFD2/FFD3/FFD4/FFD6, and disconnects. Defaults are 5 minutes when
+  not charging, 1 minute when charging and 5 minutes after failed polls. FFD4
+  firmware versions are cached after the first successful read. Option changes
+  are applied live to the coordinator without reloading the entry.
 - The **Refresh now** button calls `async_refresh()` for an immediate poll.
 - Invalid frames (for example the short FFD2 command echo) do not overwrite the
   last valid state.
-- `async_reset_filter` writes `A2 52`, waits one second, and refreshes FFD3/FFD6.
+- `async_reset_filter` writes `A2 52` and polls FFD3 until `hepa_used_seconds`
+  is 0 (resending once after 1.5 s if needed), then refreshes FFD6.
 - `async_set_low_speed_power` writes `A2 51 HH LL` and polls FFD2 for up to
   3 seconds until a valid state frame contains the requested value. If the
   vacuum does not confirm within 1.5 s, the command is resent once. This handles
   the transient 4-byte command echo returned right after a write.
 - All entities inherit from `RoidmiEntity`; the device registry entry is keyed by
-  the BLE address.
+  the BLE address and uses the stored device name/model from the probe flow.
 
 ### Adding or changing an entity
 

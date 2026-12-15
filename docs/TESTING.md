@@ -49,7 +49,9 @@ address observed during development is not needed to reproduce the tests.
 | FFD3 counters and HEPA time | Verified | counters advance only while motor runs |
 | FFD4 firmware versions | Verified | `V0.1.3` / `V0.0.6` |
 | FFD6 error frame `OK` | Verified | `a6 51 51 51 51 00 01 f0` |
-| HEPA filter reset (`A2 52`) | Verified | HEPA 44545 s -> 0 s; filter 0% -> 100%; errors `OK` |
+| HEPA filter reset (`A2 52`) | Verified | HEPA 44545 s -> 0 s; filter 0% -> 100%; errors `OK`; integration polls FFD3 for confirmation |
+| Untested-device read-only compatibility probe | Implemented | Reads FFD1–FFD6 without writes, records supported characteristics; manual flow tested on X20 Lite, other models not tested |
+| BLE retry connector | Implemented | Connections use `bleak_retry_connector.establish_connection`; removes the `BleakClient.connect()` warning |
 | Low-speed power 60–400 W (`A2 51`) | Verified readback | All 11 values in `docs/PROTOCOL.md` confirmed in valid FFD2 state frames; 4-byte and 5-byte commands both work |
 | Vacuum starts in the configured power | Not measured independently | FFD2 setting readback is verified; startup behavior was not bench-measured |
 | Idle BLE disconnect | Verified | dropped after ~2–4 s without activity |
@@ -102,16 +104,24 @@ firmware. Put the vacuum next to the development host and close any vendor app.
 4. **Charging**: plug in the charger; state changes to `charging` and voltage
    rises. Unplug; state returns to standby/working as appropriate.
 5. **Filter reset**: note HEPA used time; in HA press **Reset filter**; confirm
-   HEPA used time becomes 0 and filter shows 100%. Only do this if you intend to
-   reset the filter counter.
+   HEPA used time becomes 0 and filter shows 100%, then press **Refresh now**
+   and confirm it stays 0. Only do this if you intend to reset the filter
+   counter.
 6. **Low-speed power**: in HA select `80 W`, confirm the select updates (or press
    **Refresh now**), then restore `60 W`. If you want to verify startup
    behavior, start the vacuum after each setting and observe the power LEDs.
-7. **Options**: open **Configure** and check that the three polling intervals
-   default to 5/1/5 minutes and can be changed between 1 and 10 minutes.
-8. **Out of range**: move the vacuum away; entities become unavailable; confirm
+7. **Options**: open **Configure** and the device-page configuration entities;
+   check that the three polling intervals default to 5/1/5 minutes, can be
+   changed between 1 and 10 minutes, and stay synchronized in both places.
+8. **Untested device flow**: in **Add integration → Roidmi X20 Lite**, select a
+   discovered device manually; confirm the read-only probe reports
+   `FFD1–FFD6` results and that an unrelated Bluetooth device without valid
+   Roidmi frames is rejected.
+9. **Out of range**: move the vacuum away; entities become unavailable; confirm
    the unavailable retry interval is used, then bring it back and press
    **Refresh now** or wait for the next poll to recover.
+10. **Log check**: confirm no `BleakClient.connect() called without
+    bleak-retry-connector` warning appears in the Home Assistant log.
 
 ## Reporting results
 

@@ -125,6 +125,7 @@ class RoidmiData:
     brush_error_code: int | None = None
     dust_full_error_code: int | None = None
     temp_error_code: int | None = None
+    supported_characteristics: tuple[str, ...] | None = None
 
     def apply_frame(self, short_uuid: str, frame: bytes) -> bool:
         """Apply a raw frame; return True when it contained valid data."""

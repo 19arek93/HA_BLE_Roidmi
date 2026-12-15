@@ -69,6 +69,12 @@ def _error_attributes(data: RoidmiData) -> dict[str, Any]:
     }
 
 
+def _compatibility_value(data: RoidmiData) -> str | None:
+    if data.supported_characteristics is None:
+        return None
+    return ", ".join(data.supported_characteristics) or "none"
+
+
 SENSORS: tuple[RoidmiSensorDescription, ...] = (
     RoidmiSensorDescription(
         key="battery",
@@ -158,6 +164,13 @@ SENSORS: tuple[RoidmiSensorDescription, ...] = (
         icon="mdi:chip",
         value_fn=lambda data: data.firmware_version,
         attributes_fn=lambda data: {"mcu_version": data.mcu_version, "ui_version": data.ui_version},
+    ),
+    RoidmiSensorDescription(
+        key="compatibility",
+        translation_key="compatibility",
+        entity_category=EntityCategory.DIAGNOSTIC,
+        icon="mdi:check-decagram-outline",
+        value_fn=_compatibility_value,
     ),
 )
 

@@ -1,15 +1,30 @@
 {
   "config": {
     "flow": {
-      "bluetooth_confirm": {
-        "title": "Add Roidmi X20 Lite",
-        "description": "Do you want to add {name} ({address})?"
+      "user": {
+        "title": "Select Bluetooth device",
+        "description": "Choose the device to test for Roidmi protocol support. Untested models may work only partially.",
+        "data": {
+          "address": "Bluetooth device"
+        }
+      },
+      "confirm": {
+        "title": "Test device compatibility?",
+        "description": "Run a read-only compatibility test on {name} ({address}) before adding it?"
+      },
+      "compatibility": {
+        "title": "Compatibility check",
+        "description": "Device: {name} ({address})\nProbe results: {results}\n\nUntested models may work only partially. Press Submit to add the device."
       }
     },
     "abort": {
       "already_configured": "Device is already configured.",
       "not_supported": "This Bluetooth device is not a supported Roidmi vacuum.",
       "no_devices_found": "No supported Roidmi vacuum was found. Make sure it is awake or charging and in range of a Bluetooth adapter or proxy."
+    },
+    "error": {
+      "cannot_connect": "Could not connect to the device to test it.",
+      "not_supported": "The device did not return any valid Roidmi frames."
     }
   },
   "options": {
@@ -61,11 +76,25 @@
       },
       "firmware": {
         "name": "Firmware"
+      },
+      "compatibility": {
+        "name": "Compatibility"
       }
     },
     "select": {
       "low_speed_power": {
         "name": "Power"
+      }
+    },
+    "number": {
+      "interval_not_charging": {
+        "name": "Polling: not charging"
+      },
+      "interval_charging": {
+        "name": "Polling: charging"
+      },
+      "interval_unavailable": {
+        "name": "Polling: unavailable"
       }
     },
     "binary_sensor": {

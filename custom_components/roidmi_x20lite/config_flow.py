@@ -6,6 +6,7 @@ import logging
 from typing import Any
 
 import voluptuous as vol
+from bleak import BleakError
 from homeassistant.components import bluetooth
 from homeassistant.components.bluetooth import (
     BluetoothServiceInfoBleak,
@@ -23,22 +24,29 @@ from homeassistant.helpers.selector import (
     NumberSelector,
     NumberSelectorConfig,
     NumberSelectorMode,
+    SelectSelector,
+    SelectSelectorConfig,
+    SelectSelectorMode,
 )
 
 from .const import (
+    CONF_DEVICE_NAME,
     CONF_INTERVAL_CHARGING,
     CONF_INTERVAL_NOT_CHARGING,
     CONF_INTERVAL_UNAVAILABLE,
+    CONF_MODEL,
+    CONF_SUPPORTED_CHARACTERISTICS,
     DEFAULT_INTERVAL_CHARGING_MINUTES,
     DEFAULT_INTERVAL_NOT_CHARGING_MINUTES,
     DEFAULT_INTERVAL_UNAVAILABLE_MINUTES,
     DEFAULT_NAME,
-    DEVICE_NAME_PREFIX,
     DOMAIN,
     MAX_INTERVAL_MINUTES,
     MIN_INTERVAL_MINUTES,
+    MODEL,
     SERVICE_UUID,
 )
+from .probe import async_probe_device
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -53,11 +61,24 @@ def _device_name(discovery_info: BluetoothServiceInfoBleak) -> str:
     )
 
 
-def _is_supported(discovery_info: BluetoothServiceInfoBleak) -> bool:
-    """Return True for the Roidmi X20 Lite / ROIDMI NEX Vacuum."""
-    name = _device_name(discovery_info).upper()
+def _device_label(discovery_info: BluetoothServiceInfoBleak) -> str:
+    """Return a readable label for a config flow device selector."""
+    name = _device_name(discovery_info)
+    address = discovery_info.address.upper()
+    if name.upper() == address:
+        return address
+    return f"{name} ({address})"
+
+
+def _advertises_service(discovery_info: BluetoothServiceInfoBleak) -> bool:
+    """Return True when the device advertises the Roidmi FFD0 service."""
     service_uuids = {uuid.lower() for uuid in discovery_info.service_uuids}
-    return name.startswith(DEVICE_NAME_PREFIX) and SERVICE_UUID in service_uuids
+    return SERVICE_UUID in service_uuids
+
+
+def _is_tested_model(name: str) -> bool:
+    """Return True for the tested X20 Lite / ROIDMI NEX Vacuum name."""
+    return name.strip().upper() == "ROIDMI NEX VACUUM"
 
 
 INTERVAL_SELECTOR = NumberSelector(
@@ -119,7 +140,7 @@ class RoidmiOptionsFlow(OptionsFlow):
 
 
 class RoidmiConfigFlow(ConfigFlow, domain=DOMAIN):
-    """Handle a config flow for Roidmi X20 Lite."""
+    """Handle a config flow for Roidmi X20 Lite and untested Roidmi devices."""
 
     VERSION = 1
 
@@ -132,65 +153,155 @@ class RoidmiConfigFlow(ConfigFlow, domain=DOMAIN):
     def __init__(self) -> None:
         """Initialize the config flow."""
         self._discovery_info: BluetoothServiceInfoBleak | None = None
+        self._discovered_devices: dict[str, BluetoothServiceInfoBleak] = {}
+        self._probe_results: dict[str, bool] | None = None
+        self._selected_name = DEFAULT_NAME
 
-    async def _async_confirm(self) -> ConfigFlowResult:
-        """Show the confirmation form for the discovered device."""
+    def _select_device(self, discovery_info: BluetoothServiceInfoBleak) -> None:
+        """Store the device selected for the next flow step."""
+        self._discovery_info = discovery_info
+        self._selected_name = _device_name(discovery_info) or DEFAULT_NAME
+
+    def _show_confirm(
+        self, errors: dict[str, str] | None = None
+    ) -> ConfigFlowResult:
+        """Show the confirmation/probe step for the selected device."""
         assert self._discovery_info is not None
-        name = _device_name(self._discovery_info)
         placeholders = {
-            "name": name,
+            "name": self._selected_name,
             "address": self._discovery_info.address,
         }
         self.context["title_placeholders"] = placeholders
         return self.async_show_form(
-            step_id="bluetooth_confirm",
+            step_id="confirm",
             description_placeholders=placeholders,
+            errors=errors,
+        )
+
+    def _format_probe_results(self) -> str:
+        """Format probe results for the compatibility step."""
+        assert self._probe_results is not None
+        missing = "brak" if self.hass.config.language.lower().startswith("pl") else "missing"
+        return ", ".join(
+            f"{short_uuid}: {'OK' if ok else missing}"
+            for short_uuid, ok in self._probe_results.items()
         )
 
     async def async_step_bluetooth(
         self, discovery_info: BluetoothServiceInfoBleak
     ) -> ConfigFlowResult:
-        """Handle Bluetooth discovery."""
-        await self.async_set_unique_id(discovery_info.address.upper())
+        """Handle Bluetooth discovery for devices advertising FFD0."""
+        address = discovery_info.address.upper()
+        await self.async_set_unique_id(address)
         self._abort_if_unique_id_configured()
 
-        if not _is_supported(discovery_info):
+        if not _advertises_service(discovery_info):
             return self.async_abort(reason="not_supported")
 
-        self._discovery_info = discovery_info
-        return await self._async_confirm()
-
-    async def async_step_bluetooth_confirm(
-        self, user_input: dict[str, Any] | None = None
-    ) -> ConfigFlowResult:
-        """Confirm adding the discovered vacuum."""
-        assert self._discovery_info is not None
-        if user_input is not None:
-            return self.async_create_entry(
-                title=_device_name(self._discovery_info),
-                data={CONF_ADDRESS: self._discovery_info.address},
-            )
-        return await self._async_confirm()
+        self._select_device(discovery_info)
+        return self._show_confirm()
 
     async def async_step_user(
         self, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
-        """Handle manual setup by scanning for nearby devices."""
+        """Allow manual selection of any discovered Bluetooth device."""
+        if user_input is not None:
+            address = str(user_input[CONF_ADDRESS]).upper()
+            discovered = self._discovered_devices.get(address)
+            if discovered is None:
+                return self.async_abort(reason="no_devices_found")
+            if address in self._async_current_ids(include_ignore=False):
+                return self.async_abort(reason="already_configured")
+            await self.async_set_unique_id(address, raise_on_progress=False)
+            self._abort_if_unique_id_configured()
+            self._select_device(discovered)
+            return self._show_confirm()
+
         await bluetooth.async_request_active_scan(self.hass)
-
         configured = self._async_current_ids(include_ignore=False)
-        discovered: BluetoothServiceInfoBleak | None = None
+        devices: dict[str, BluetoothServiceInfoBleak] = {}
         for discovery_info in async_discovered_service_info(self.hass, True):
-            if discovery_info.address.upper() in configured:
+            address = discovery_info.address.upper()
+            if address in configured or address in devices:
                 continue
-            if _is_supported(discovery_info):
-                discovered = discovery_info
-                break
+            devices[address] = discovery_info
 
-        if discovered is None:
+        if not devices:
             return self.async_abort(reason="no_devices_found")
 
-        self._discovery_info = discovered
-        await self.async_set_unique_id(discovered.address.upper(), raise_on_progress=False)
-        self._abort_if_unique_id_configured()
-        return await self._async_confirm()
+        self._discovered_devices = devices
+        options = [
+            {"value": address, "label": _device_label(info)}
+            for address, info in sorted(
+                devices.items(), key=lambda item: _device_label(item[1]).lower()
+            )
+        ]
+        return self.async_show_form(
+            step_id="user",
+            data_schema=vol.Schema(
+                {
+                    vol.Required(
+                        CONF_ADDRESS, default=options[0]["value"]
+                    ): SelectSelector(
+                        SelectSelectorConfig(
+                            options=options,
+                            mode=SelectSelectorMode.DROPDOWN,
+                        )
+                    )
+                }
+            ),
+        )
+
+    async def async_step_confirm(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """Confirm the selected device and run a read-only compatibility probe."""
+        if self._discovery_info is None:
+            return self.async_abort(reason="not_supported")
+        if user_input is None:
+            return self._show_confirm()
+
+        address = self._discovery_info.address.upper()
+        try:
+            results = await async_probe_device(self.hass, address)
+        except (TimeoutError, BleakError, OSError) as err:
+            _LOGGER.debug("Compatibility probe failed for %s: %s", address, err)
+            return self._show_confirm(errors={"base": "cannot_connect"})
+
+        if not any(results.values()):
+            return self._show_confirm(errors={"base": "not_supported"})
+
+        self._probe_results = results
+        return await self.async_step_compatibility()
+
+    async def async_step_compatibility(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """Show probe results and let the user finish adding the device."""
+        if self._discovery_info is None or self._probe_results is None:
+            return self.async_abort(reason="not_supported")
+
+        if user_input is not None:
+            address = self._discovery_info.address.upper()
+            name = self._selected_name
+            supported = [key for key, ok in self._probe_results.items() if ok]
+            model = MODEL if _is_tested_model(name) else (name or "Unknown")
+            return self.async_create_entry(
+                title=name,
+                data={
+                    CONF_ADDRESS: address,
+                    CONF_DEVICE_NAME: name,
+                    CONF_MODEL: model,
+                    CONF_SUPPORTED_CHARACTERISTICS: supported,
+                },
+            )
+
+        return self.async_show_form(
+            step_id="compatibility",
+            data_schema=vol.Schema({}),
+            description_placeholders={
+                "name": self._selected_name,
+                "address": self._discovery_info.address,
+                "results": self._format_probe_results(),
+            },
+        )
